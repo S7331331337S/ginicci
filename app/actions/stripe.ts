@@ -5,12 +5,6 @@ import { auth } from "@/lib/auth"
 import { stripe } from "@/lib/stripe"
 import { getTier, type BillingInterval } from "@/lib/tiers"
 
-function randomSuffix() {
-  return Array.from({ length: 8 }, () =>
-    "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)],
-  ).join("")
-}
-
 export async function startSubscriptionCheckout(
   tierId: string,
   interval: BillingInterval,
@@ -31,10 +25,9 @@ export async function startSubscriptionCheckout(
       : tier.priceInCents.monthly
 
   const checkout = await stripe.checkout.sessions.create({
-    ui_mode: "embedded_page",
+    ui_mode: "embedded",
     mode: "subscription",
     redirect_on_completion: "never",
-    integration_identifier: `northstar-onboarding-${randomSuffix()}`,
     ...(session?.user?.email ? { customer_email: session.user.email } : {}),
     line_items: [
       {

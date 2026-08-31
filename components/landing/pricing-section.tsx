@@ -7,6 +7,7 @@ import { ArrowRight, Check, Zap } from "lucide-react";
 const plans = [
   {
     name: "Explorer",
+    tierId: "explorer",
     description: "A focused entry point into the Northstar ecosystem",
     price: { monthly: 0, annual: 0 },
     features: [
@@ -22,6 +23,7 @@ const plans = [
   },
   {
     name: "Builder",
+    tierId: "builder",
     description: "A deeper operating layer for active founders and professionals",
     price: { monthly: 79, annual: 65 },
     features: [
@@ -39,6 +41,7 @@ const plans = [
   },
   {
     name: "Catalyst",
+    tierId: "catalyst",
     description: "High-touch support for ambitious ecosystem builders",
     price: { monthly: null, annual: null },
     features: [
@@ -172,7 +175,13 @@ export function PricingSection() {
 
                   {/* CTA */}
                   <Link
-                    href={plan.href}
+                    href={
+                      plan.price.monthly === null
+                        ? plan.href
+                        : plan.price.monthly === 0
+                          ? plan.href
+                          : `/checkout?tier=${plan.tierId}&interval=${isAnnual ? "annual" : "monthly"}`
+                    }
                     className={`w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group ${
                       plan.highlight
                         ? "bg-foreground text-background hover:bg-foreground/90"
