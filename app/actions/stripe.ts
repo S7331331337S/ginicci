@@ -25,7 +25,7 @@ export async function startSubscriptionCheckout(
       : tier.priceInCents.monthly
 
   const checkout = await stripe.checkout.sessions.create({
-    ui_mode: "embedded",
+    ui_mode: "embedded_page",
     mode: "subscription",
     redirect_on_completion: "never",
     ...(session?.user?.email ? { customer_email: session.user.email } : {}),
