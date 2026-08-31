@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, Zap } from "lucide-react";
 
 const plans = [
@@ -16,6 +17,7 @@ const plans = [
       "Public integrations",
     ],
     cta: "Start free",
+    href: "/sign-up",
     highlight: false,
   },
   {
@@ -32,6 +34,7 @@ const plans = [
       "Custom agent roles",
     ],
     cta: "Start trial",
+    href: "/sign-up",
     highlight: true,
   },
   {
@@ -49,6 +52,7 @@ const plans = [
       "Dedicated compute",
     ],
     cta: "Contact sales",
+    href: "/contact",
     highlight: false,
   },
 ];
@@ -167,7 +171,8 @@ export function PricingSection() {
                   </ul>
 
                   {/* CTA */}
-                  <button
+                  <Link
+                    href={plan.href}
                     className={`w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group ${
                       plan.highlight
                         ? "bg-foreground text-background hover:bg-foreground/90"
@@ -176,7 +181,7 @@ export function PricingSection() {
                   >
                     {plan.cta}
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </button>
+                  </Link>
                 </div>
               </div>
             ))}
@@ -201,9 +206,9 @@ export function PricingSection() {
               Multi-model routing
             </span>
           </div>
-          <a href="#" className="text-sm underline underline-offset-4 hover:text-foreground transition-colors">
+          <Link href="/docs" className="text-sm underline underline-offset-4 hover:text-foreground transition-colors">
             Compare all features
-          </a>
+          </Link>
         </div>
       </div>
 

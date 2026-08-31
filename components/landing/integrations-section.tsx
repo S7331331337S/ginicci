@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 
 const logos: Record<string, React.ReactNode> = {
   OpenAI: (
@@ -221,10 +222,10 @@ export function IntegrationsSection() {
             ))}
           </div>
 
-          <a href="#" className="group inline-flex items-center gap-2 text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">
+          <Link href="/docs" className="group inline-flex items-center gap-2 text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">
             View all integrations
             <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>
