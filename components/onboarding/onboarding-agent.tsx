@@ -6,8 +6,8 @@ import { DefaultChatTransport } from 'ai'
 import { Button } from '@/components/ui/button'
 const tiers = [
   { name: 'Explorer', detail: 'Find your direction', price: 'Free' },
-  { name: 'Builder', detail: 'Develop with momentum', price: '$29 / month' },
-  { name: 'Catalyst', detail: 'Accelerate with support', price: '$99 / month' },
+  { name: 'Builder', detail: 'Develop with momentum', price: '$79 / month' },
+  { name: 'Catalyst', detail: 'Accelerate with support', price: 'Custom' },
 ]
 
 export function OnboardingAgent() {
