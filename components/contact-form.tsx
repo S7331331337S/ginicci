@@ -3,13 +3,31 @@
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
+import { submitContact } from "@/app/actions/contact";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setPending(true);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const result = await submitContact({
+      name: String(data.get("name") ?? ""),
+      email: String(data.get("email") ?? ""),
+      company: String(data.get("company") ?? ""),
+      message: String(data.get("message") ?? ""),
+    });
+    setPending(false);
+    if (result.ok) {
+      setSubmitted(true);
+    } else {
+      setError(result.error);
+    }
   }
 
   if (submitted) {
@@ -67,8 +85,13 @@ export function ContactForm() {
           className="border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary transition-colors resize-none"
         />
       </label>
-      <Button size="lg" className="self-start rounded-full px-8 h-12">
-        Send message
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <Button size="lg" disabled={pending} className="self-start rounded-full px-8 h-12">
+        {pending ? "Sending..." : "Send message"}
       </Button>
     </form>
   );
