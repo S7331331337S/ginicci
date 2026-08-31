@@ -38,7 +38,18 @@ export function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [direction, setDirection] = useState<"left" | "right">("right");
+  const [asciiPattern, setAsciiPattern] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
+
+  // Generate the decorative ASCII backdrop only on the client to avoid a
+  // server/client hydration mismatch (Math.random differs between renders).
+  useEffect(() => {
+    setAsciiPattern(
+      Array.from({ length: 60 }, () =>
+        Array.from({ length: 100 }, () => (Math.random() > 0.7 ? '"' : " ")).join("")
+      ).join("\n")
+    );
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -80,12 +91,8 @@ export function TestimonialsSection() {
   return (
     <section ref={sectionRef} className="relative py-32 lg:py-40 bg-foreground text-background overflow-hidden">
       {/* ASCII background pattern */}
-      <div className="absolute inset-0 font-mono text-[10px] text-background/[0.02] leading-tight overflow-hidden whitespace-pre select-none">
-        {Array.from({ length: 60 }, (_, i) => 
-          Array.from({ length: 100 }, () => 
-            Math.random() > 0.7 ? '"' : ' '
-          ).join("")
-        ).join("\n")}
+      <div aria-hidden="true" className="absolute inset-0 font-mono text-[10px] text-background/[0.02] leading-tight overflow-hidden whitespace-pre select-none">
+        {asciiPattern}
       </div>
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12">
