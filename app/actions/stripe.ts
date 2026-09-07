@@ -46,6 +46,7 @@ export async function startSubscriptionCheckout(
       },
     ],
     subscription_data: {
+      ...(tier.trialPeriodDays ? { trial_period_days: tier.trialPeriodDays } : {}),
       metadata: {
         tierId: tier.id,
         interval,

@@ -23,7 +23,7 @@ export function OnboardingAgent() {
   }
 
   const account = () => {
-    window.location.href = '/sign-up'
+    window.location.href = '/dashboard'
   }
 
   return (
@@ -56,7 +56,7 @@ export function OnboardingAgent() {
           {tiers.map((item) => <button key={item.name} onClick={() => setTier(item.name)} className={`w-full border p-4 text-left transition-colors ${tier === item.name ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'}`}><div className="flex items-center justify-between"><span className="font-display text-lg">{item.name}</span><span className="font-mono text-xs text-primary">{item.price}</span></div><span className="mt-1 block text-xs text-muted-foreground">{item.detail}</span></button>)}
         </div>
         <Button className="mt-6 w-full" variant="outline" onClick={() => setRoadmapReady(true)}>{roadmapReady ? 'Roadmap ready to save' : 'I have my direction'}</Button>
-        {roadmapReady && <div className="mt-5 border-t border-border pt-5"><p className="text-sm leading-6 text-muted-foreground">Create an account to save your Northstar Roadmap, continue your progress, and unlock your {tier} journey.</p><Button className="mt-4 w-full" onClick={account}>Create account / sign in</Button></div>}
+        {roadmapReady && <div className="mt-5 border-t border-border pt-5"><p className="text-sm leading-6 text-muted-foreground">Save this direction in your member workspace, continue your progress, and unlock your {tier} journey.</p><Button className="mt-4 w-full" onClick={account}>Open my workspace</Button></div>}
       </aside>
     </div>
   )

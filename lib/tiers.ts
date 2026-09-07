@@ -10,6 +10,7 @@ export interface Tier {
   description: string
   // Price in cents per month for each billing interval.
   priceInCents: Record<BillingInterval, number>
+  trialPeriodDays?: number
 }
 
 export const TIERS: Tier[] = [
@@ -24,6 +25,7 @@ export const TIERS: Tier[] = [
     name: "Builder",
     description: "A deeper operating layer for active founders and professionals",
     priceInCents: { monthly: 7900, annual: 6500 },
+    trialPeriodDays: 14,
   },
   {
     id: "catalyst",
