@@ -111,6 +111,38 @@ export function PricingSection() {
           </div>
         </div>
 
+        <div className="mb-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-end">
+          <div
+            className="inline-flex rounded-full border border-foreground/15 bg-background p-1"
+            role="group"
+            aria-label="Billing interval"
+          >
+            <button
+              type="button"
+              onClick={() => setIsAnnual(false)}
+              aria-pressed={!isAnnual}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                !isAnnual ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAnnual(true)}
+              aria-pressed={isAnnual}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                isAnnual ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Annual
+            </button>
+          </div>
+          <span className="font-mono text-xs uppercase tracking-widest text-[#b75b98]">
+            Save up to 18% annually
+          </span>
+        </div>
+
         {/* Pricing cards - Horizontal layout with overlap */}
         <div className="relative">
           <div className="grid lg:grid-cols-3 gap-4 lg:gap-0">
