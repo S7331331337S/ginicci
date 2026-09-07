@@ -35,7 +35,7 @@ const plans = [
       "Team workspaces",
       "Custom agent roles",
     ],
-    cta: "Start trial",
+    cta: "Start 14-day trial",
     href: "/sign-up",
     highlight: true,
   },

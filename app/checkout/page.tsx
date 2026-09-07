@@ -53,6 +53,11 @@ export default async function CheckoutPage({
               · billed {interval === "annual" ? "annually" : "monthly"}
             </span>
           </p>
+          {tier.trialPeriodDays ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {tier.trialPeriodDays}-day free trial. Your subscription begins after the trial ends.
+            </p>
+          ) : null}
         </div>
 
         <NorthstarCheckout tierId={tier.id} interval={interval} />
