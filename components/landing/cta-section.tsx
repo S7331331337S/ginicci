@@ -52,13 +52,13 @@ export function CtaSection() {
               {/* Left content */}
               <div className="flex-1">
                 <h2 className="text-6xl md:text-7xl lg:text-[72px] font-display tracking-tight mb-8 leading-[0.95]">
-                  Ready to put AI
+                  Ready to find
                   <br />
-                  to work?
+                  your north star?
                 </h2>
 
                 <p className="text-xl text-muted-foreground mb-12 leading-relaxed max-w-xl">
-                  Northstar is for people and organizations building what comes next. Request access and find the people, knowledge, and opportunities that move you forward.
+                  Northstar is the agent you talk to. Ginicci is the ecosystem it works in — people, knowledge, and opportunities that move the work forward.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -67,8 +67,8 @@ export function CtaSection() {
                     size="lg"
                     className="bg-foreground hover:bg-foreground/90 text-background px-8 h-14 text-base rounded-full group"
                   >
-                    <Link href="/sign-up">
-                      Request access to Northstar
+                    <Link href="/onboarding">
+                      Talk to Northstar
                       <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </Button>
@@ -78,7 +78,7 @@ export function CtaSection() {
                     variant="outline"
                     className="h-14 px-8 text-base rounded-full border-foreground/20 hover:bg-foreground/5"
                   >
-                    <Link href="/contact">Book a demo</Link>
+                    <Link href="/sign-up">Create a free account</Link>
                   </Button>
                 </div>
 

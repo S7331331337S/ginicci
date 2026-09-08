@@ -1,28 +1,32 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { RoadmapWorkspace } from "@/components/workspace/roadmap-workspace"
+import { NorthstarChat } from "@/components/chat/northstar-chat"
+import { MemberHeader } from "@/components/workspace/member-header"
 import { auth } from "@/lib/auth"
-import { pool } from "@/lib/db"
-
-type RoadmapRow = {
-  north_star: string
-  priorities: string[]
-  next_action: string
-  next_action_complete: boolean
-}
+import { listConversations, loadRoadmap } from "@/lib/northstar/persist"
+import type { NorthstarUIMessage } from "@/lib/northstar/agent"
 
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
   if (!session?.user?.id) redirect("/sign-in")
 
-  const { rows } = await pool.query<RoadmapRow>(
-    `SELECT north_star, priorities, next_action, next_action_complete
-     FROM public.northstar_roadmaps WHERE user_id = $1`,
-    [session.user.id],
-  )
-  const roadmap = rows[0]
-    ? { northStar: rows[0].north_star, priorities: rows[0].priorities, nextAction: rows[0].next_action, nextActionComplete: rows[0].next_action_complete }
-    : null
+  const [roadmap, conversations] = await Promise.all([
+    loadRoadmap(session.user.id),
+    listConversations(session.user.id),
+  ])
+  const latest = conversations[0]
 
-  return <RoadmapWorkspace name={session.user.name} roadmap={roadmap} />
+  return (
+    <main className="flex h-dvh min-h-screen flex-col bg-background">
+      <MemberHeader name={session.user.name} variant="workspace" />
+      <NorthstarChat
+        variant="workspace"
+        signedIn
+        userName={session.user.name}
+        conversationId={latest?.id}
+        initialMessages={(latest?.messages ?? []) as NorthstarUIMessage[]}
+        initialRoadmap={roadmap}
+      />
+    </main>
+  )
 }

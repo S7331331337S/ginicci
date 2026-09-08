@@ -4,18 +4,21 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { name: "What you develop", href: "/#features" },
-  { name: "The North Star", href: "/#how-it-works" },
+  { name: "How it works", href: "/#how-it-works" },
   { name: "Ecosystem", href: "/#infra" },
-  { name: "How it works", href: "/#integrations" },
-  { name: "Commitments", href: "/#security" },
+  { name: "Pricing", href: "/#pricing" },
+  { name: "Northstar", href: "/onboarding" },
 ];
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { data: session } = authClient.useSession();
+  const signedIn = Boolean(session?.user);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,16 +70,28 @@ export function Navigation() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-4">
-            <Link href="/sign-in" className={`transition-all duration-500 ${isScrolled ? "text-xs text-foreground/70 hover:text-foreground" : "text-sm text-white/70 hover:text-white"}`}>
-              Sign in
-            </Link>
-            <Button
-              asChild
-              size="sm"
-              className={`rounded-full transition-all duration-500 ${isScrolled ? "bg-foreground hover:bg-foreground/90 text-background px-4 h-8 text-xs" : "bg-white hover:bg-white/90 text-black px-6"}`}
-            >
-              <Link href="/sign-up">Request access</Link>
-            </Button>
+            {signedIn ? (
+              <Button
+                asChild
+                size="sm"
+                className={`rounded-full transition-all duration-500 ${isScrolled ? "bg-foreground hover:bg-foreground/90 text-background px-4 h-8 text-xs" : "bg-white hover:bg-white/90 text-black px-6"}`}
+              >
+                <Link href="/dashboard">Open workspace</Link>
+              </Button>
+            ) : (
+              <>
+                <Link href="/sign-in" className={`transition-all duration-500 ${isScrolled ? "text-xs text-foreground/70 hover:text-foreground" : "text-sm text-white/70 hover:text-white"}`}>
+                  Sign in
+                </Link>
+                <Button
+                  asChild
+                  size="sm"
+                  className={`rounded-full transition-all duration-500 ${isScrolled ? "bg-foreground hover:bg-foreground/90 text-background px-4 h-8 text-xs" : "bg-white hover:bg-white/90 text-black px-6"}`}
+                >
+                  <Link href="/onboarding">Talk to Northstar</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -138,14 +153,14 @@ export function Navigation() {
               className="flex-1 rounded-full h-14 text-base"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              <Link href="/sign-in">Sign in</Link>
+              <Link href={signedIn ? "/dashboard" : "/sign-in"}>{signedIn ? "Workspace" : "Sign in"}</Link>
             </Button>
             <Button
               asChild
               className="flex-1 bg-foreground text-background rounded-full h-14 text-base"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              <Link href="/sign-up">Request access</Link>
+              <Link href={signedIn ? "/onboarding" : "/onboarding"}>{signedIn ? "New conversation" : "Talk to Northstar"}</Link>
             </Button>
           </div>
         </div>

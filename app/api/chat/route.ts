@@ -1,17 +1,24 @@
-import { convertToModelMessages, streamText } from 'ai'
+import { createAgentUIStreamResponse } from "ai"
+import { headers } from "next/headers"
+import { auth } from "@/lib/auth"
+import { createNorthstarAgent, type NorthstarUIMessage } from "@/lib/northstar/agent"
+
+export const maxDuration = 60
 
 export async function POST(request: Request) {
-  const { messages } = await request.json()
-  const result = streamText({
-    model: 'openai/gpt-5',
-    system: `You are Northstar, Ginicci's thoughtful onboarding guide. Help a founder or professional clarify where they are going and what support they need. Ask one focused question at a time. Learn their role, current situation, desired outcome, strengths, constraints, and the kind of people or resources they need. After enough context, create a concise Northstar Roadmap with: north star, current position, three priorities, first 30 days, recommended connections, and one next action. Use warm, direct language. Never claim to have created an account or made an introduction. Clearly label the roadmap when ready with the heading NORTHSTAR ROADMAP.`,
-    messages: await convertToModelMessages(messages),
-    maxOutputTokens: 1200,
-    onError: ({ error }) => {
-      console.log('[v0] chat error:', error instanceof Error ? (error.stack || error.message) : JSON.stringify(error))
-    },
-  })
-  return result.toUIMessageStreamResponse({
-    onError: (error) => (error instanceof Error ? error.message : String(error)),
-  })
+  const body = (await request.json()) as { messages?: NorthstarUIMessage[] }
+  const messages = Array.isArray(body.messages) ? body.messages : []
+
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  const agent = createNorthstarAgent({ userId: session?.user?.id ?? null })
+
+  try {
+    return createAgentUIStreamResponse({
+      agent,
+      uiMessages: messages,
+    })
+  } catch (error) {
+    console.error("[northstar] chat error:", error instanceof Error ? error.stack || error.message : error)
+    throw error
+  }
 }

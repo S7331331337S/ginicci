@@ -1,33 +1,39 @@
-# compute-the-platform-to-build-ship-ai-agents
+# Northstar by Ginicci
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+Ginicci is a business and professional growth ecosystem. **Northstar** is the agent you talk to — it learns where you are going, maps you onto the right offering, and turns that into a plan you can run.
 
-## Built with v0
+The four offerings:
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+1. **Business development** — ventures from idea to traction
+2. **Career development** — a deliberate path with the right people around it
+3. **Partnerships** — channel, referral, co-delivery, and joint-venture fit
+4. **Knowledge & skills** — learning attached to the work in front of you
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_DbYfO7fPgfAOxpzKDvHul1qgjrSe)
+## Product surfaces
 
-## Getting Started
+| Path | Who it's for |
+| --- | --- |
+| `/` | Marketing site |
+| `/onboarding` | Talk to Northstar — no account required |
+| `/sign-up` | Create a free Explorer account |
+| `/dashboard` | Signed-in workspace (chat + live roadmap) |
+| `/checkout?tier=builder` | Builder subscription (14-day trial) |
 
-First, run the development server:
+## Local development
 
 ```bash
+npm install
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required environment:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `DATABASE_URL` — Postgres for Better Auth, roadmaps, and conversations
+- `BETTER_AUTH_URL` / `BETTER_AUTH_SECRET` — session origin and secret
+- `AI_GATEWAY_API_KEY` — Vercel AI Gateway (Northstar uses `openai/gpt-5.4`)
+- `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Builder checkout
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000). New users should start at `/onboarding`.
 
-To learn more, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+This repository was originally bootstrapped with [v0](https://v0.app). Continue in the repo — Northstar is the product, not a landing-page prototype.

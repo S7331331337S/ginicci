@@ -84,7 +84,7 @@ export function DevelopersSection() {
           }`}
         >
           <p className="text-xl text-muted-foreground mb-12 leading-relaxed max-w-md">
-            Ginicci gives developers the primitives to build reliable AI workflows, connect live data, and turn ideas into production systems.
+            Northstar is typed, streaming, and tool-using. Developers can watch it think, then extend the same primitives across Ginicci.
           </p>
           <div className="grid grid-cols-2 gap-6">
             {features.map((feature, index) => (

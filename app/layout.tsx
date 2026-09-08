@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'Northstar by Ginicci — A Business & Professional Growth Ecosystem',
-  description: 'Build your business, career, partnerships, knowledge, skills, products, services, and professional network in one connected ecosystem.',
+  description: 'Talk to Northstar — the agentic interface into Ginicci. Build your business, career, partnerships, and knowledge in one connected ecosystem.',
   generator: 'v0.app',
 }
 
