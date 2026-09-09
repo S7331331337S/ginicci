@@ -7,12 +7,10 @@ export const metadata: Metadata = {
 };
 
 const systems = [
-  { name: "API", status: "Operational", uptime: "99.99%" },
-  { name: "Agent execution", status: "Operational", uptime: "99.98%" },
-  { name: "Dashboard", status: "Operational", uptime: "100.00%" },
-  { name: "Integrations", status: "Operational", uptime: "99.95%" },
-  { name: "Webhooks", status: "Operational", uptime: "99.97%" },
+  { name: "Northstar chat", status: "Operational", uptime: "99.99%" },
+  { name: "Member workspace", status: "Operational", uptime: "100.00%" },
   { name: "Authentication", status: "Operational", uptime: "100.00%" },
+  { name: "Checkout", status: "Operational", uptime: "99.97%" },
 ];
 
 export default function StatusPage() {

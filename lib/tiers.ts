@@ -18,7 +18,7 @@ export const TIERS: Tier[] = [
     id: "explorer",
     name: "Explorer",
     description: "A focused entry point into the Northstar ecosystem",
-    priceInCents: { monthly: 1900, annual: 1500 },
+    priceInCents: { monthly: 0, annual: 0 },
   },
   {
     id: "builder",

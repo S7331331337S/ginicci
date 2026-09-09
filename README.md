@@ -1,33 +1,71 @@
-# compute-the-platform-to-build-ship-ai-agents
+# Ginicci Northstar
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+Ginicci Northstar is the product surface for onboarding founders and professionals into Ginicci’s ecosystem. Users can start in chat immediately, get guided to the right path, and save a structured execution roadmap.
 
-## Built with v0
+## Core product
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+Northstar supports four offerings:
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_DbYfO7fPgfAOxpzKDvHul1qgjrSe)
+1. **Business development**
+2. **Career development**
+3. **Partnerships**
+4. **Knowledge & skills**
 
-## Getting Started
+## User journey
 
-First, run the development server:
+- Land on the marketing site and start chatting on `/onboarding` without an account.
+- Northstar asks focused follow-ups, calls internal tools, and produces a clear roadmap.
+- Users create a free Explorer account to persist workspace state.
+- Signed-in users use `/dashboard` for chat history plus live roadmap updates.
+- Builder checkout is available via Stripe on `/checkout?tier=builder`.
+
+## Northstar tool loop
+
+`/api/chat` runs the Northstar `ToolLoopAgent` and can call:
+
+- `matchOffering`
+- `proposeConnections`
+- `draftThirtyDayPlan`
+- `saveRoadmap`
+- `recommendTier`
+
+## Persistence
+
+- `northstar_roadmaps` stores roadmap state.
+- `northstar_conversations` stores signed-in conversation history.
+- Latest migration for workspace persistence: `scripts/004_northstar_workspace.sql`.
+
+## Tech stack
+
+- Next.js 16 / React 19
+- Better Auth
+- Postgres (`pg` + Drizzle)
+- Vercel AI SDK + AI Gateway
+- Stripe subscriptions
+
+## Local development
 
 ```bash
+npm install
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App runs on [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Required environment variables
 
-## Learn More
+- `DATABASE_URL`
+- `BETTER_AUTH_URL`
+- `BETTER_AUTH_SECRET`
+- `AI_GATEWAY_API_KEY` (Northstar model: `openai/gpt-5.4`)
+- `STRIPE_SECRET_KEY`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
 
-To learn more, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+- `npm run dev` — start development server
+- `npm run build` — production build
+- `npm run start` — run production server
+- `npm run lint` — lint source
+- `npm run db:migrate` — run SQL migrations
