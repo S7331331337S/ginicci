@@ -81,80 +81,20 @@ export function InfrastructureSection() {
 
         {/* Main content grid */}
         <div className="grid lg:grid-cols-3 gap-6">
-          {/* Large stat card — traces wrapped with inner + outer Beam glow */}
+          {/* Large stat card — inner + outer Beam glow */}
           <BeamGlow
             className={`lg:col-span-2 transition-all duration-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
             }`}
           >
-            <div className="relative h-full p-8 lg:p-12 overflow-hidden">
-              {/* Animated dots background with connecting lines */}
-              <div className="absolute inset-0 opacity-70">
-                <svg
-                  className="absolute inset-0 w-full h-full"
-                  style={{ pointerEvents: "none" }}
-                >
-                  <defs>
-                    <style>{`
-                      @keyframes drawLine {
-                        0%   { stroke-dashoffset: 1000; opacity: 0; }
-                        15%  { opacity: 1; }
-                        70%  { opacity: 0.7; }
-                        100% { stroke-dashoffset: 0; opacity: 0; }
-                      }
-                      .connecting-line {
-                        stroke: var(--glow);
-                        stroke-width: 1.2;
-                        fill: none;
-                        stroke-dasharray: 1000;
-                        animation: drawLine 3s ease-in-out infinite;
-                      }
-                      @media (prefers-reduced-motion: reduce) {
-                        .connecting-line { animation: none; opacity: 0.55; stroke-dasharray: none; }
-                      }
-                    `}</style>
-                  </defs>
-                  {[...Array(19)].map((_, i) => {
-                    const x1 = 10 + (i % 5) * 20;
-                    const y1 = 10 + Math.floor(i / 5) * 25;
-                    const x2 = 10 + ((i + 1) % 5) * 20;
-                    const y2 = 10 + Math.floor((i + 1) / 5) * 25;
-                    return (
-                      <line
-                        key={`line-${i}`}
-                        x1={`${x1}%`}
-                        y1={`${y1}%`}
-                        x2={`${x2}%`}
-                        y2={`${y2}%`}
-                        className="connecting-line"
-                        style={{ animationDelay: `${i * 0.15}s` }}
-                      />
-                    );
-                  })}
-                </svg>
-
-                {[...Array(20)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="absolute w-1.5 h-1.5 rounded-full bg-glow"
-                    style={{
-                      left: `${10 + (i % 5) * 20}%`,
-                      top: `${10 + Math.floor(i / 5) * 25}%`,
-                      animation: `pulse 2s ease-in-out ${i * 0.1}s infinite`,
-                    }}
-                  />
-                ))}
+            <div className="relative h-full p-8 lg:p-12">
+              <div className="flex items-baseline gap-2 mb-4">
+                <span className="text-8xl lg:text-[10rem] font-display leading-none">29</span>
+                <span className="text-2xl text-muted-foreground">areas of growth</span>
               </div>
-
-              <div className="relative z-10">
-                <div className="flex items-baseline gap-2 mb-4">
-                  <span className="text-8xl lg:text-[10rem] font-display leading-none">29</span>
-                  <span className="text-2xl text-muted-foreground">areas of growth</span>
-                </div>
-                <p className="text-muted-foreground max-w-md">
-                  One connected ecosystem for the people, resources, and opportunities that move your work forward.
-                </p>
-              </div>
+              <p className="text-muted-foreground max-w-md">
+                One connected ecosystem for the people, resources, and opportunities that move your work forward.
+              </p>
             </div>
           </BeamGlow>
 
