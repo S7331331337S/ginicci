@@ -77,7 +77,7 @@ export async function upsertRoadmap(
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, now())
        ON CONFLICT (user_id) DO UPDATE SET
         north_star = EXCLUDED.north_star,
-        current_position = COALESCE(EXCLUDED.current_position, public.northstar_roadmaps.current_position),
+        current_position = COALESCE(NULLIF(EXCLUDED.current_position, ''), public.northstar_roadmaps.current_position),
         priorities = EXCLUDED.priorities,
         next_action = EXCLUDED.next_action,
         next_action_complete = EXCLUDED.next_action_complete,
@@ -175,7 +175,7 @@ export async function upsertConversation(input: {
   messages: UIMessage[]
 }): Promise<{ saved: boolean }> {
   try {
-    await pool.query(
+    const result = await pool.query(
       `INSERT INTO public.northstar_conversations
         (id, user_id, title, offering, messages, updated_at)
        VALUES ($1, $2, $3, $4, $5::jsonb, now())
@@ -193,7 +193,7 @@ export async function upsertConversation(input: {
         JSON.stringify(input.messages),
       ],
     )
-    return { saved: true }
+    return { saved: (result.rowCount ?? 0) > 0 }
   } catch (error) {
     console.error("[northstar] upsertConversation failed:", error instanceof Error ? error.message : error)
     return { saved: false }

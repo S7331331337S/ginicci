@@ -15,6 +15,9 @@ export async function startSubscriptionCheckout(
   if (interval !== "monthly" && interval !== "annual") {
     throw new Error("Invalid billing interval")
   }
+  if (tier.priceInCents[interval] <= 0) {
+    throw new Error("Tier is not eligible for checkout")
+  }
 
   const session = await auth.api.getSession({ headers: await headers() })
 
