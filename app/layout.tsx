@@ -44,6 +44,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${instrumentSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){function s(){var v=window.visualViewport;var h=v?v.height:innerHeight;var t=v?v.offsetTop:0;var k=Math.max(0,innerHeight-h-t);var r=document.documentElement;r.style.setProperty('--vv-height',Math.round(h)+'px');r.style.setProperty('--vv-offset-top',Math.round(t)+'px');r.style.setProperty('--keyboard-inset',Math.round(k)+'px');r.dataset.keyboard=k>80?'open':'closed'}s();if(window.visualViewport){visualViewport.addEventListener('resize',s);visualViewport.addEventListener('scroll',s)}addEventListener('orientationchange',s)})();`,
+          }}
+        />
         <KeyboardSafe />
         {children}
         <Analytics />

@@ -101,22 +101,6 @@
     height: 100%;
     overflow: hidden;
   }
-
-  /* 16px on mobile prevents iOS from zooming the page when a field is focused. */
-  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
-  textarea,
-  select {
-    font-size: 16px;
-    scroll-margin-block: 6rem;
-  }
-
-  @media (min-width: 768px) {
-    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
-    textarea,
-    select {
-      font-size: inherit;
-    }
-  }
 }
 
 @layer utilities {
@@ -126,6 +110,7 @@
     max-height: 100dvh;
     max-height: var(--vv-height, 100dvh);
     overflow: hidden;
+    overscroll-behavior: none;
   }
 
   @media (max-width: 1023px) {
@@ -147,6 +132,7 @@
   }
 
   .composer-safe {
+    flex-shrink: 0;
     padding-bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
   }
 
@@ -258,5 +244,17 @@
     0%   { background-position: 0% 50%; }
     50%  { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
+  }
+}
+
+/* Unlayered so this beats Tailwind utilities like text-sm (14px),
+   which would otherwise trigger iOS focus zoom on mobile. */
+@media (max-width: 767.98px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='button']):not([type='submit']):not([type='reset']),
+  textarea,
+  select,
+  [contenteditable='true'] {
+    font-size: 16px;
+    scroll-margin-block: 6rem;
   }
 }

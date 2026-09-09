@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useLayoutEffect } from "react"
 
 function isEditable(target: EventTarget | null): target is HTMLElement {
   if (!(target instanceof HTMLElement)) return false
@@ -12,43 +12,50 @@ function isEditable(target: EventTarget | null): target is HTMLElement {
   return target.isContentEditable
 }
 
+function syncVisualViewport() {
+  const root = document.documentElement
+  const vv = window.visualViewport
+  const height = vv?.height ?? window.innerHeight
+  const offsetTop = vv?.offsetTop ?? 0
+  const keyboard = Math.max(0, window.innerHeight - height - offsetTop)
+  root.style.setProperty("--vv-height", `${Math.round(height)}px`)
+  root.style.setProperty("--vv-offset-top", `${Math.round(offsetTop)}px`)
+  root.style.setProperty("--keyboard-inset", `${Math.round(keyboard)}px`)
+  root.dataset.keyboard = keyboard > 80 ? "open" : "closed"
+}
+
 /**
  * Keeps --vv-height / --keyboard-inset in sync with the visual viewport so
  * composers and forms stay above the mobile software keyboard (especially iOS).
  */
 export function KeyboardSafe() {
-  useEffect(() => {
-    const root = document.documentElement
-    const vv = window.visualViewport
+  useLayoutEffect(() => {
+    syncVisualViewport()
+  }, [])
 
-    const sync = () => {
-      const height = vv?.height ?? window.innerHeight
-      const offsetTop = vv?.offsetTop ?? 0
-      const keyboard = Math.max(0, window.innerHeight - height - offsetTop)
-      root.style.setProperty("--vv-height", `${Math.round(height)}px`)
-      root.style.setProperty("--vv-offset-top", `${Math.round(offsetTop)}px`)
-      root.style.setProperty("--keyboard-inset", `${Math.round(keyboard)}px`)
-      root.dataset.keyboard = keyboard > 80 ? "open" : "closed"
-    }
+  useEffect(() => {
+    const vv = window.visualViewport
 
     const onFocusIn = (event: FocusEvent) => {
       if (!isEditable(event.target)) return
       const target = event.target
       window.setTimeout(() => {
-        target.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" })
+        const visible = window.visualViewport?.height ?? window.innerHeight
+        const block = target.getBoundingClientRect().height > visible * 0.45 ? "start" : "center"
+        target.scrollIntoView({ block, inline: "nearest", behavior: "smooth" })
       }, 350)
     }
 
-    sync()
-    vv?.addEventListener("resize", sync)
-    vv?.addEventListener("scroll", sync)
-    window.addEventListener("orientationchange", sync)
+    syncVisualViewport()
+    vv?.addEventListener("resize", syncVisualViewport)
+    vv?.addEventListener("scroll", syncVisualViewport)
+    window.addEventListener("orientationchange", syncVisualViewport)
     document.addEventListener("focusin", onFocusIn)
 
     return () => {
-      vv?.removeEventListener("resize", sync)
-      vv?.removeEventListener("scroll", sync)
-      window.removeEventListener("orientationchange", sync)
+      vv?.removeEventListener("resize", syncVisualViewport)
+      vv?.removeEventListener("scroll", syncVisualViewport)
+      window.removeEventListener("orientationchange", syncVisualViewport)
       document.removeEventListener("focusin", onFocusIn)
     }
   }, [])
