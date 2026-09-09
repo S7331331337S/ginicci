@@ -1,23 +1,47 @@
-# Northstar by Ginicci
+# Ginicci Northstar
 
-Ginicci is a business and professional growth ecosystem. **Northstar** is the agent you talk to — it learns where you are going, maps you onto the right offering, and turns that into a plan you can run.
+Ginicci Northstar is the product surface for onboarding founders and professionals into Ginicci’s ecosystem. Users can start in chat immediately, get guided to the right path, and save a structured execution roadmap.
 
-The four offerings:
+## Core product
 
-1. **Business development** — ventures from idea to traction
-2. **Career development** — a deliberate path with the right people around it
-3. **Partnerships** — channel, referral, co-delivery, and joint-venture fit
-4. **Knowledge & skills** — learning attached to the work in front of you
+Northstar supports four offerings:
 
-## Product surfaces
+1. **Business development**
+2. **Career development**
+3. **Partnerships**
+4. **Knowledge & skills**
 
-| Path | Who it's for |
-| --- | --- |
-| `/` | Marketing site |
-| `/onboarding` | Talk to Northstar — no account required |
-| `/sign-up` | Create a free Explorer account |
-| `/dashboard` | Signed-in workspace (chat + live roadmap) |
-| `/checkout?tier=builder` | Builder subscription (14-day trial) |
+## User journey
+
+- Land on the marketing site and start chatting on `/onboarding` without an account.
+- Northstar asks focused follow-ups, calls internal tools, and produces a clear roadmap.
+- Users create a free Explorer account to persist workspace state.
+- Signed-in users use `/dashboard` for chat history plus live roadmap updates.
+- Builder checkout is available via Stripe on `/checkout?tier=builder`.
+
+## Northstar tool loop
+
+`/api/chat` runs the Northstar `ToolLoopAgent` and can call:
+
+- `matchOffering`
+- `proposeConnections`
+- `draftThirtyDayPlan`
+- `saveRoadmap`
+- `recommendTier`
+
+## Persistence
+
+- `northstar_roadmaps` stores roadmap state.
+- `northstar_conversations` stores signed-in conversation history.
+- Latest migration for workspace persistence: `scripts/004_northstar_workspace.sql`.
+
+## Tech stack
+
+- Next.js 16 / React 19
+- Better Auth
+- Postgres (`pg` + Drizzle)
+- Vercel AI SDK + AI Gateway
+- Stripe subscriptions
 
 ## Local development
 
@@ -27,13 +51,21 @@ npm run db:migrate
 npm run dev
 ```
 
-Required environment:
+App runs on [http://localhost:3000](http://localhost:3000).
 
-- `DATABASE_URL` — Postgres for Better Auth, roadmaps, and conversations
-- `BETTER_AUTH_URL` / `BETTER_AUTH_SECRET` — session origin and secret
-- `AI_GATEWAY_API_KEY` — Vercel AI Gateway (Northstar uses `openai/gpt-5.4`)
-- `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Builder checkout
+## Required environment variables
 
-Open [http://localhost:3000](http://localhost:3000). New users should start at `/onboarding`.
+- `DATABASE_URL`
+- `BETTER_AUTH_URL`
+- `BETTER_AUTH_SECRET`
+- `AI_GATEWAY_API_KEY` (Northstar model: `openai/gpt-5.4`)
+- `STRIPE_SECRET_KEY`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
 
-This repository was originally bootstrapped with [v0](https://v0.app). Continue in the repo — Northstar is the product, not a landing-page prototype.
+## Scripts
+
+- `npm run dev` — start development server
+- `npm run build` — production build
+- `npm run start` — run production server
+- `npm run lint` — lint source
+- `npm run db:migrate` — run SQL migrations
