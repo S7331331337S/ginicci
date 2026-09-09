@@ -76,7 +76,7 @@ export function ArtifactPanel({
             onChange={(event) => onRoadmapChange({ ...roadmap, northStar: event.target.value })}
             rows={3}
             placeholder="The outcome you are working toward..."
-            className="mt-2 w-full resize-none border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#eca8d6]"
+            className="mt-2 w-full resize-none border border-border bg-background px-3 py-2 text-base outline-none focus:border-[#eca8d6] md:text-sm"
           />
         </label>
 
@@ -96,7 +96,7 @@ export function ArtifactPanel({
                   })
                 }
                 placeholder={`Priority ${index + 1}`}
-                className="w-full border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#eca8d6]"
+                className="w-full border border-border bg-background px-3 py-2 text-base outline-none focus:border-[#eca8d6] md:text-sm"
               />
             ))}
           </div>
@@ -108,7 +108,7 @@ export function ArtifactPanel({
             value={roadmap.nextAction}
             onChange={(event) => onRoadmapChange({ ...roadmap, nextAction: event.target.value })}
             placeholder="The one action that moves this forward..."
-            className="mt-2 w-full border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#eca8d6]"
+            className="mt-2 w-full border border-border bg-background px-3 py-2 text-base outline-none focus:border-[#eca8d6] md:text-sm"
           />
         </label>
 
