@@ -38,9 +38,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       <form onSubmit={submit} className="flex w-full flex-col gap-5 border border-border bg-card p-8">
         <p className="font-mono text-xs uppercase tracking-widest text-primary">Ginicci / Northstar</p>
         <h1 className="text-4xl font-display">{mode === 'sign-up' ? 'Create your account.' : 'Welcome back.'}</h1>
-        {mode === 'sign-up' && <input name="name" required placeholder="Your name" className="border border-border bg-background px-4 py-3 text-sm" />}
-        <input name="email" type="email" required placeholder="Email address" className="border border-border bg-background px-4 py-3 text-sm" />
-        <input name="password" type="password" required minLength={8} placeholder="Password" className="border border-border bg-background px-4 py-3 text-sm" />
+        {mode === 'sign-up' && <input name="name" required autoComplete="name" placeholder="Your name" className="border border-border bg-background px-4 py-3 text-base" />}
+        <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder="Email address" className="border border-border bg-background px-4 py-3 text-base" />
+        <input name="password" type="password" required minLength={8} autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'} placeholder="Password" className="border border-border bg-background px-4 py-3 text-base" />
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button disabled={pending}>{pending ? 'Please wait...' : mode === 'sign-up' ? 'Create account' : 'Sign in'}</Button>
         <a href={mode === 'sign-up' ? '/sign-in' : '/sign-up'} className="text-center text-sm text-muted-foreground underline">{mode === 'sign-up' ? 'Already have an account? Sign in' : 'Need an account? Create one'}</a>

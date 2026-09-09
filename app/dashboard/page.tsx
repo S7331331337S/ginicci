@@ -19,7 +19,7 @@ export default async function DashboardPage() {
   const latest = conversations[0]
 
   return (
-    <main className="flex h-dvh min-h-screen flex-col bg-background">
+    <main className="app-shell flex flex-col bg-background">
       <MemberHeader name={session.user.name} />
       <NorthstarChat
         userName={session.user.name}

@@ -33,7 +33,7 @@ export function RoadmapWorkspace({ name, roadmap }: { name: string; roadmap: Roa
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 lg:px-12 lg:py-16">
+    <main className="keyboard-safe-page bg-background px-6 py-10 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-5xl">
         <header className="border-b border-border pb-8">
           <p className="font-mono text-xs uppercase tracking-[0.24em] text-primary">Northstar / member workspace</p>

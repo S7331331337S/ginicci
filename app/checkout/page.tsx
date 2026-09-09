@@ -41,7 +41,7 @@ export default async function CheckoutPage({
   }`;
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="keyboard-safe-page bg-background">
       <div className="mx-auto max-w-3xl px-6 py-16 lg:py-24">
         <div className="mb-10">
           <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
