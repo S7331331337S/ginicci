@@ -190,17 +190,32 @@ export function PricingSection() {
                     ))}
                   </ul>
 
-                  <Link
-                    href={checkoutHref}
-                    className={`w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group ${
-                      plan.highlight
-                        ? "bg-foreground text-background hover:bg-foreground/90"
-                        : "border border-foreground/20 text-foreground hover:border-foreground hover:bg-foreground/5"
-                    }`}
-                  >
-                    {plan.cta}
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  {plan.highlight ? (
+                    <BorderBeam
+                      size="sm"
+                      colorVariant="colorful"
+                      strength={0.7}
+                      theme="dark"
+                      borderRadius={0}
+                      className="w-full"
+                    >
+                      <Link
+                        href={checkoutHref}
+                        className="w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group bg-foreground text-background hover:bg-foreground/90"
+                      >
+                        {plan.cta}
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </BorderBeam>
+                  ) : (
+                    <Link
+                      href={checkoutHref}
+                      className="w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group border border-foreground/20 text-foreground hover:border-foreground hover:bg-foreground/5"
+                    >
+                      {plan.cta}
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  )}
                 </div>
               );
 
@@ -225,7 +240,7 @@ export function PricingSection() {
                       borderRadius={0}
                       className="h-full"
                     >
-                      <div className="h-full bg-background border border-foreground">
+                      <div className="h-full bg-background border border-border">
                         {cardInner}
                       </div>
                     </BorderBeam>
