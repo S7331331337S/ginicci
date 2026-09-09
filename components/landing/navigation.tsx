@@ -11,7 +11,7 @@ const navLinks = [
   { name: "How it works", href: "/#how-it-works" },
   { name: "Ecosystem", href: "/#infra" },
   { name: "Pricing", href: "/#pricing" },
-  { name: "Northstar", href: "/onboarding" },
+  { name: "Northstar", href: "/sign-up" },
 ];
 
 export function Navigation() {
@@ -88,7 +88,7 @@ export function Navigation() {
                   size="sm"
                   className={`rounded-full transition-all duration-500 ${isScrolled ? "bg-foreground hover:bg-foreground/90 text-background px-4 h-8 text-xs" : "bg-white hover:bg-white/90 text-black px-6"}`}
                 >
-                  <Link href="/onboarding">Talk to Northstar</Link>
+                  <Link href="/sign-up">Talk to Northstar</Link>
                 </Button>
               </>
             )}
@@ -160,7 +160,7 @@ export function Navigation() {
               className="flex-1 bg-foreground text-background rounded-full h-14 text-base"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              <Link href={signedIn ? "/onboarding" : "/onboarding"}>{signedIn ? "New conversation" : "Talk to Northstar"}</Link>
+              <Link href={signedIn ? "/dashboard" : "/sign-up"}>{signedIn ? "New conversation" : "Talk to Northstar"}</Link>
             </Button>
           </div>
         </div>

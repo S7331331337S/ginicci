@@ -11,6 +11,7 @@ Northstar supports four offerings:
 3. **Partnerships**
 4. **Knowledge & skills**
 
+<<<<<<< HEAD
 ## User journey
 
 - Land on the marketing site and start chatting on `/onboarding` without an account.
@@ -42,6 +43,17 @@ Northstar supports four offerings:
 - Postgres (`pg` + Drizzle)
 - Vercel AI SDK + AI Gateway
 - Stripe subscriptions
+=======
+| Path | Who it's for |
+| --- | --- |
+| `/` | Marketing site |
+| `/sign-up` | Create a free Explorer account (required before chat) |
+| `/sign-in` | Return to an existing account |
+| `/dashboard` | Signed-in workspace (AI Elements chat + live roadmap) |
+| `/checkout?tier=builder` | Builder subscription after the first Northstar scope (14-day trial) |
+
+`/onboarding` redirects to `/sign-up` or `/dashboard`. Chat is only available in the workspace after an account exists in the database.
+>>>>>>> 5d758b1 (Require an account before Northstar chat and add landing beams.)
 
 ## Local development
 
@@ -53,6 +65,7 @@ npm run dev
 
 App runs on [http://localhost:3000](http://localhost:3000).
 
+<<<<<<< HEAD
 ## Required environment variables
 
 - `DATABASE_URL`
@@ -61,6 +74,14 @@ App runs on [http://localhost:3000](http://localhost:3000).
 - `AI_GATEWAY_API_KEY` (Northstar model: `openai/gpt-5.4`)
 - `STRIPE_SECRET_KEY`
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+=======
+- `DATABASE_URL` — Postgres for Better Auth, members, roadmaps, and conversations
+- `BETTER_AUTH_URL` / `BETTER_AUTH_SECRET` — session origin and secret
+- `AI_GATEWAY_API_KEY` — Vercel AI Gateway (Northstar uses `openai/gpt-5.4`)
+- `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Builder checkout
+
+Open [http://localhost:3000](http://localhost:3000). New users start at `/sign-up`, then talk to Northstar in `/dashboard`.
+>>>>>>> 5d758b1 (Require an account before Northstar chat and add landing beams.)
 
 ## Scripts
 

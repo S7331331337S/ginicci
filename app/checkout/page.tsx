@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NorthstarCheckout } from "@/components/checkout/embedded-checkout";
+import { auth } from "@/lib/auth";
 import { getTier, type BillingInterval } from "@/lib/tiers";
 
 export const metadata = {
@@ -12,6 +14,9 @@ export default async function CheckoutPage({
 }: {
   searchParams: Promise<{ tier?: string; interval?: string }>;
 }) {
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  if (!session?.user?.id) redirect("/sign-up")
+
   const { tier: tierId, interval: rawInterval } = await searchParams;
 
   // Only self-serve paid tiers reach embedded checkout. Explorer is presented

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { BeamGlow } from "@/components/ui/beam-glow";
 
 const regions = [
   { name: "North America", nodes: 12, status: "operational" },
@@ -81,9 +82,12 @@ export function InfrastructureSection() {
         {/* Main content grid */}
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Large stat card */}
-          <div className={`lg:col-span-2 relative p-8 lg:p-12 border border-foreground/10 bg-foreground/[0.02] overflow-hidden transition-all duration-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}>
+          <BeamGlow
+            className={`lg:col-span-2 transition-all duration-700 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+          >
+          <div className="relative h-full p-8 lg:p-12 bg-foreground/[0.02] overflow-hidden">
             {/* Animated dots background with connecting lines */}
             <div className="absolute inset-0 opacity-70">
               {/* SVG for connecting lines */}
@@ -151,6 +155,7 @@ export function InfrastructureSection() {
               </p>
             </div>
           </div>
+          </BeamGlow>
 
           {/* Stacked stat cards */}
           <div className="flex flex-col gap-6">

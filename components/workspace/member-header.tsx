@@ -7,10 +7,8 @@ import { Button } from "@/components/ui/button"
 
 export function MemberHeader({
   name,
-  variant,
 }: {
   name?: string
-  variant: "onboarding" | "workspace"
 }) {
   const router = useRouter()
 
@@ -30,15 +28,9 @@ export function MemberHeader({
         </span>
       </Link>
       <div className="flex items-center gap-3">
-        {variant === "onboarding" ? (
-          <Button asChild size="sm" variant="outline">
-            <Link href="/dashboard">Workspace</Link>
-          </Button>
-        ) : (
-          <Button asChild size="sm" variant="outline">
-            <Link href="/onboarding">New conversation</Link>
-          </Button>
-        )}
+        <Button asChild size="sm" variant="outline">
+          <Link href="/dashboard">Workspace</Link>
+        </Button>
         {name ? (
           <>
             <span className="hidden text-sm text-muted-foreground sm:inline">{name}</span>

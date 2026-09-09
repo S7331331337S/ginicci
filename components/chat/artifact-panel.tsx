@@ -5,31 +5,32 @@ import { Check, Save } from "lucide-react"
 import { saveRoadmap } from "@/app/actions/roadmap"
 import { Button } from "@/components/ui/button"
 import { getOffering } from "@/lib/offerings"
+import type { MemberTier } from "@/lib/northstar/members"
 import type { ConnectionBrief, NorthstarRoadmap, ThirtyDayPlan } from "@/lib/northstar/types"
 import { useState } from "react"
 
 export function ArtifactPanel({
-  signedIn,
   roadmap,
   connections,
   plan,
   onRoadmapChange,
+  firstScopeReady,
+  memberTier,
+  onSaved,
 }: {
-  signedIn: boolean
   roadmap: NorthstarRoadmap
   connections: ConnectionBrief[]
   plan: ThirtyDayPlan | null
   onRoadmapChange: (roadmap: NorthstarRoadmap) => void
+  firstScopeReady: boolean
+  memberTier: MemberTier
+  onSaved?: () => void
 }) {
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle")
   const [error, setError] = useState("")
   const offering = getOffering(roadmap.offering)
 
   async function handleSave() {
-    if (!signedIn) {
-      window.location.href = "/sign-up"
-      return
-    }
     setStatus("saving")
     setError("")
     try {
@@ -45,6 +46,7 @@ export function ArtifactPanel({
         recommendedTier: roadmap.recommendedTier,
       })
       setStatus("saved")
+      onSaved?.()
     } catch (cause) {
       setStatus("error")
       setError(cause instanceof Error ? cause.message : "Unable to save your roadmap.")
@@ -52,6 +54,7 @@ export function ArtifactPanel({
   }
 
   const ready = Boolean(roadmap.northStar && roadmap.nextAction && roadmap.priorities.filter(Boolean).length === 3)
+  const showUpgrade = firstScopeReady && memberTier === "explorer"
 
   return (
     <aside className="flex h-full min-h-0 flex-col border-l border-border bg-card/40">
@@ -142,36 +145,31 @@ export function ArtifactPanel({
       </div>
 
       <div className="border-t border-border p-5">
+        {showUpgrade ? (
+          <div className="mb-4 border border-[#eca8d6]/40 bg-[#eca8d6]/5 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#eca8d6]">First scope ready</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Your Explorer account is seeded. Continue with Builder to run the plan with a 14-day trial.
+            </p>
+            <Button asChild className="mt-3 w-full">
+              <Link href="/checkout?tier=builder&interval=annual">Continue with Builder</Link>
+            </Button>
+          </div>
+        ) : null}
         <Button onClick={handleSave} disabled={status === "saving" || !ready} className="w-full gap-2">
           {status === "saved" ? <Check className="size-4" /> : <Save className="size-4" />}
-          {signedIn
-            ? status === "saving"
-              ? "Saving..."
-              : status === "saved"
-                ? "Roadmap saved"
-                : "Save to workspace"
-            : "Create account to save"}
+          {status === "saving" ? "Saving..." : status === "saved" ? "Roadmap saved" : "Save to workspace"}
         </Button>
         {status === "error" ? (
           <p role="alert" className="mt-3 text-sm text-destructive">
             {error}
           </p>
         ) : null}
-        {signedIn ? (
+        {!showUpgrade ? (
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Builder includes a 14-day trial.{" "}
-            <Link href="/checkout?tier=builder&interval=annual" className="underline underline-offset-4">
-              Continue
-            </Link>
+            Builder includes a 14-day trial after your first scope.
           </p>
-        ) : (
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            Already a member?{" "}
-            <Link href="/sign-in" className="underline underline-offset-4">
-              Sign in
-            </Link>
-          </p>
-        )}
+        ) : null}
       </div>
     </aside>
   )

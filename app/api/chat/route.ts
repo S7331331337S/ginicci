@@ -6,11 +6,14 @@ import { createNorthstarAgent, type NorthstarUIMessage } from "@/lib/northstar/a
 export const maxDuration = 60
 
 export async function POST(request: Request) {
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  if (!session?.user?.id) {
+    return Response.json({ error: "Sign in to talk to Northstar." }, { status: 401 })
+  }
+
   const body = (await request.json()) as { messages?: NorthstarUIMessage[] }
   const messages = Array.isArray(body.messages) ? body.messages : []
-
-  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
-  const agent = createNorthstarAgent({ userId: session?.user?.id ?? null })
+  const agent = createNorthstarAgent({ userId: session.user.id })
 
   try {
     return createAgentUIStreamResponse({

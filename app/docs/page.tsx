@@ -14,8 +14,8 @@ const sections = [
     items: [
       {
         title: "Talk to Northstar",
-        desc: "Open a conversation with no account. Tell it what you are building, changing, or trying to become.",
-        href: "/onboarding",
+        desc: "Create a free Explorer account first. Then talk to Northstar about what you are building, changing, or trying to become.",
+        href: "/sign-up",
       },
       {
         title: "The four offerings",
@@ -23,9 +23,9 @@ const sections = [
         href: "/#features",
       },
       {
-        title: "Save your roadmap",
-        desc: "Create a free Explorer account when the north star, three priorities, and next action are clear.",
-        href: "/sign-up",
+        title: "Save your first scope",
+        desc: "Northstar writes a north star, three priorities, and a next action into your workspace. Upgrade to Builder after that first scope.",
+        href: "/dashboard",
       },
     ],
   },
@@ -60,12 +60,12 @@ const sections = [
       {
         title: "Develop",
         desc: "Northstar writes a roadmap, a 30-day plan, and the kind of people or programs you need.",
-        href: "/onboarding",
+        href: "/dashboard",
       },
       {
         title: "Connect",
         desc: "Connection briefs are starting points. Ginicci does not pretend an introduction already happened.",
-        href: "/onboarding",
+        href: "/dashboard",
       },
     ],
   },

@@ -6,7 +6,7 @@ import { upsertRoadmap } from "@/lib/northstar/persist"
 
 const offeringEnum = z.enum(OFFERING_IDS)
 
-export function createNorthstarAgent(ctx: { userId: string | null }) {
+export function createNorthstarAgent(ctx: { userId: string }) {
   return new ToolLoopAgent({
     model: "openai/gpt-5.4",
     instructions: NORTHSTAR_INSTRUCTIONS,
@@ -68,20 +68,6 @@ export function createNorthstarAgent(ctx: { userId: string | null }) {
           recommendedTier: z.enum(["explorer", "builder", "catalyst"]).optional(),
         }),
         execute: async (input) => {
-          if (!ctx.userId) {
-            return {
-              saved: false,
-              needsAccount: true,
-              northStar: input.northStar,
-              currentPosition: input.currentPosition,
-              priorities: input.priorities,
-              nextAction: input.nextAction,
-              offering: input.offering ?? null,
-              recommendedTier: input.recommendedTier ?? "explorer",
-              message: "Create a free account to save this roadmap in your workspace.",
-            }
-          }
-
           const result = await upsertRoadmap(ctx.userId, {
             northStar: input.northStar,
             currentPosition: input.currentPosition,

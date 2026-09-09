@@ -1,2 +1,10 @@
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { AuthForm } from '@/components/auth-form'
-export default function SignInPage() { return <main className="flex min-h-screen items-center justify-center bg-background px-6"><AuthForm mode="sign-in" /></main> }
+import { auth } from '@/lib/auth'
+
+export default async function SignInPage() {
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  if (session?.user?.id) redirect('/dashboard')
+  return <main className="flex min-h-screen items-center justify-center bg-background px-6"><AuthForm mode="sign-in" /></main>
+}

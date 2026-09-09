@@ -202,7 +202,7 @@ export function HeroSection() {
           }`}
         >
           <Link
-            href="/onboarding"
+            href="/sign-up"
             className="inline-flex items-center gap-2 bg-white text-black px-7 py-3.5 text-sm font-medium rounded-full hover:bg-white/90 transition-colors"
           >
             Talk to Northstar
