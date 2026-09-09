@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { BEAM_TRACE_COLORS, BeamTraceGradient } from "@/components/ui/beam-trace";
 
 const regions = [
   { name: "North America", nodes: 12, status: "operational" },
@@ -85,13 +86,14 @@ export function InfrastructureSection() {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}>
             {/* Animated dots background with connecting lines */}
-            <div className="absolute inset-0 opacity-70">
+            <div className="absolute inset-0 opacity-70 beam-trace-canvas">
               {/* SVG for connecting lines */}
               <svg
                 className="absolute inset-0 w-full h-full"
                 style={{ pointerEvents: "none" }}
               >
                 <defs>
+                  <BeamTraceGradient />
                   <style>{`
                     @keyframes drawLine {
                       0%   { stroke-dashoffset: 1000; opacity: 0; }
@@ -100,11 +102,15 @@ export function InfrastructureSection() {
                       100% { stroke-dashoffset: 0; opacity: 0; }
                     }
                     .connecting-line {
-                      stroke: #eca8d6;
-                      stroke-width: 1.2;
+                      stroke: url(#beam-trace-gradient);
+                      stroke-width: 1.6;
                       fill: none;
+                      stroke-linecap: round;
                       stroke-dasharray: 1000;
                       animation: drawLine 3s ease-in-out infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                      .connecting-line { animation: none; opacity: 0.55; stroke-dasharray: none; }
                     }
                   `}</style>
                 </defs>
@@ -131,10 +137,11 @@ export function InfrastructureSection() {
               {[...Array(20)].map((_, i) => (
                 <div
                   key={i}
-                  className="absolute w-1.5 h-1.5 rounded-full bg-[#eca8d6]"
+                  className="absolute w-1.5 h-1.5 rounded-full"
                   style={{
                     left: `${10 + (i % 5) * 20}%`,
                     top: `${10 + Math.floor(i / 5) * 25}%`,
+                    backgroundColor: BEAM_TRACE_COLORS[i % BEAM_TRACE_COLORS.length],
                     animation: `pulse 2s ease-in-out ${i * 0.1}s infinite`,
                   }}
                 />
@@ -185,7 +192,7 @@ export function InfrastructureSection() {
             >
               <div className="flex items-center gap-2 mb-3">
                 <span className={`w-2 h-2 rounded-full transition-colors ${
-                  activeRegion === index ? "bg-[#eca8d6]" : "bg-foreground/20"
+                  activeRegion === index ? "beam-trace-fill" : "bg-foreground/20"
                 }`} />
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
                   {region.status}
