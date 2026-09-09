@@ -1,7 +1,7 @@
-"use client"
+'use client'
 
-import { useEffect, useState } from "react"
-import { BorderBeam as Beam, type BorderBeamProps } from "border-beam"
+import { useEffect, useState } from 'react'
+import { BorderBeam as Beam, type BorderBeamProps } from 'border-beam'
 
 export type { BorderBeamProps }
 
