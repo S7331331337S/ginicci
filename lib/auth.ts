@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { Pool } from 'pg'
+import { seedMember } from '@/lib/northstar/members'
 
 const originValues = [
   process.env.V0_RUNTIME_URL,
@@ -15,6 +16,15 @@ export const auth = betterAuth({
   emailAndPassword: { enabled: true },
   baseURL: process.env.BETTER_AUTH_URL || originValues[0],
   trustedOrigins: ['http://localhost:3000', ...originValues],
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await seedMember(user.id)
+        },
+      },
+    },
+  },
   ...(process.env.NODE_ENV === 'development'
     ? { advanced: { defaultCookieAttributes: { sameSite: 'none' as const, secure: true } } }
     : {}),

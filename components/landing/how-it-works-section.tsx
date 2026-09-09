@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BorderBeam } from "@/components/ui/border-beam";
 
 const steps = [
   {
@@ -112,11 +113,20 @@ export function HowItWorksSection() {
         {/* Horizontal Steps Layout */}
         <div className="grid lg:grid-cols-3 gap-4">
           {steps.map((step, index) => (
-            <button
+            <BorderBeam
               key={step.number}
+              size="line"
+              colorVariant="colorful"
+              strength={0.7}
+              theme="dark"
+              borderRadius={0}
+              active={activeStep === index}
+              className="h-full"
+            >
+            <button
               type="button"
               onClick={() => setActiveStep(index)}
-              className={`relative text-left p-8 lg:p-12 border transition-all duration-500 ${
+              className={`relative h-full w-full text-left p-8 lg:p-12 border transition-all duration-500 ${
                 activeStep === index 
                   ? "bg-[#000000] border-white/60" 
                   : "bg-[#000000] border-white/25 hover:border-white/50"
@@ -156,6 +166,7 @@ export function HowItWorksSection() {
                 activeStep === index ? "scale-x-100" : "scale-x-0"
               }`} />
             </button>
+            </BorderBeam>
           ))}
         </div>
 

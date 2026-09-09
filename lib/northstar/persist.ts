@@ -1,4 +1,5 @@
 import { pool } from "@/lib/db"
+import { markFirstScope } from "@/lib/northstar/members"
 import { isOfferingId, type OfferingId } from "@/lib/offerings"
 import type { ConversationRecord, NorthstarRoadmap } from "@/lib/northstar/types"
 import type { UIMessage } from "ai"
@@ -60,7 +61,7 @@ export async function loadRoadmap(userId: string): Promise<NorthstarRoadmap | nu
 export async function upsertRoadmap(
   userId: string,
   input: Partial<NorthstarRoadmap> & Pick<NorthstarRoadmap, "northStar" | "priorities" | "nextAction">,
-): Promise<{ saved: boolean; needsAccount?: boolean; error?: string }> {
+): Promise<{ saved: boolean; firstScope?: boolean; error?: string }> {
   const northStar = clean(input.northStar)
   const priorities = input.priorities.map(clean).filter(Boolean).slice(0, 3)
   const nextAction = clean(input.nextAction)
@@ -99,7 +100,8 @@ export async function upsertRoadmap(
         input.recommendedTier ?? "explorer",
       ],
     )
-    return { saved: true }
+    await markFirstScope(userId)
+    return { saved: true, firstScope: true }
   } catch (error) {
     console.error("[northstar] upsertRoadmap failed:", error instanceof Error ? error.message : error)
     return { saved: false, error: "Unable to save your roadmap right now." }

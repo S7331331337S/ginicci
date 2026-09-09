@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BorderBeam } from "@/components/ui/border-beam";
 
 const features = [
   {
@@ -183,10 +184,18 @@ export function FeaturesSection() {
         {/* Bento Grid Layout */}
         <div className="grid lg:grid-cols-12 gap-4 lg:gap-6">
           {/* Large feature card */}
-          <div 
-            className={`lg:col-span-12 relative bg-black border border-foreground/10 min-h-[500px] overflow-hidden group transition-all duration-700 flex ${
+          <BorderBeam
+            size="md"
+            colorVariant="colorful"
+            strength={0.7}
+            theme="dark"
+            borderRadius={0}
+            className={`lg:col-span-12 transition-all duration-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
             }`}
+          >
+          <div 
+            className="relative min-h-[500px] overflow-hidden group flex bg-black border border-foreground/10"
             onMouseEnter={() => setActiveFeature(0)}
           >
             {/* Left: text content */}
@@ -220,6 +229,7 @@ export function FeaturesSection() {
               <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-transparent" />
             </div>
           </div>
+          </BorderBeam>
 
           {features.slice(1).map((feature, index) => (
             <div

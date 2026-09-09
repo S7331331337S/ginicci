@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Zap } from "lucide-react";
+import { BorderBeam } from "@/components/ui/border-beam";
 
 const plans = [
   {
@@ -18,7 +19,7 @@ const plans = [
       "Community support",
     ],
     cta: "Start free",
-    href: "/onboarding",
+    href: "/sign-up",
     highlight: false,
   },
   {
@@ -146,28 +147,14 @@ export function PricingSection() {
         {/* Pricing cards - Horizontal layout with overlap */}
         <div className="relative">
           <div className="grid lg:grid-cols-3 gap-4 lg:gap-0">
-            {plans.map((plan, index) => (
-              <div
-                key={plan.name}
-                className={`relative bg-background border transition-all duration-700 ${
-                  plan.highlight 
-                    ? "border-foreground lg:-mx-2 lg:z-10 lg:scale-105" 
-                    : "border-foreground/10 lg:first:-mr-2 lg:last:-ml-2"
-                } ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"}`}
-                style={{ transitionDelay: `${index * 100}ms` }}
-              >
-                {/* Popular badge */}
-                {plan.highlight && (
-                  <div className="absolute -top-4 left-8 right-8 flex justify-center">
-                    <span className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background text-xs font-mono uppercase tracking-widest">
-                      <Zap className="w-3 h-3" />
-                      Most Popular
-                    </span>
-                  </div>
-                )}
-
+            {plans.map((plan, index) => {
+              const checkoutHref =
+                plan.price.monthly === null || plan.price.monthly === 0
+                  ? plan.href
+                  : `/checkout?tier=${plan.tierId}&interval=${isAnnual ? "annual" : "monthly"}`;
+              const visibilityClass = isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12";
+              const cardInner = (
                 <div className="p-8 lg:p-10">
-                  {/* Plan header */}
                   <div className="mb-8 pb-8 border-b border-foreground/10">
                     <span className="font-mono text-xs text-muted-foreground">
                       {String(index + 1).padStart(2, "0")}
@@ -176,7 +163,6 @@ export function PricingSection() {
                     <p className="text-sm text-muted-foreground mt-2">{plan.description}</p>
                   </div>
 
-                  {/* Price */}
                   <div className="mb-8">
                     {plan.price.monthly !== null ? (
                       <div className="flex items-baseline gap-2">
@@ -195,7 +181,6 @@ export function PricingSection() {
                     )}
                   </div>
 
-                  {/* Features */}
                   <ul className="space-y-3 mb-10">
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-3">
@@ -205,27 +190,74 @@ export function PricingSection() {
                     ))}
                   </ul>
 
-                  {/* CTA */}
-                  <Link
-                    href={
-                      plan.price.monthly === null
-                        ? plan.href
-                        : plan.price.monthly === 0
-                          ? plan.href
-                          : `/checkout?tier=${plan.tierId}&interval=${isAnnual ? "annual" : "monthly"}`
-                    }
-                    className={`w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group ${
-                      plan.highlight
-                        ? "bg-foreground text-background hover:bg-foreground/90"
-                        : "border border-foreground/20 text-foreground hover:border-foreground hover:bg-foreground/5"
-                    }`}
-                  >
-                    {plan.cta}
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  {plan.highlight ? (
+                    <BorderBeam
+                      size="sm"
+                      colorVariant="colorful"
+                      strength={0.7}
+                      theme="dark"
+                      borderRadius={0}
+                      className="w-full"
+                    >
+                      <Link
+                        href={checkoutHref}
+                        className="w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group bg-foreground text-background hover:bg-foreground/90"
+                      >
+                        {plan.cta}
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </BorderBeam>
+                  ) : (
+                    <Link
+                      href={checkoutHref}
+                      className="w-full py-4 flex items-center justify-center gap-2 text-sm font-medium transition-all group border border-foreground/20 text-foreground hover:border-foreground hover:bg-foreground/5"
+                    >
+                      {plan.cta}
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+
+              if (plan.highlight) {
+                return (
+                  <div
+                    key={plan.name}
+                    className={`relative h-full transition-all duration-700 lg:-mx-2 lg:z-10 lg:scale-105 ${visibilityClass}`}
+                    style={{ transitionDelay: `${index * 100}ms` }}
+                  >
+                    <div className="absolute -top-4 left-8 right-8 z-20 flex justify-center">
+                      <span className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background text-xs font-mono uppercase tracking-widest">
+                        <Zap className="w-3 h-3" />
+                        Most Popular
+                      </span>
+                    </div>
+                    <BorderBeam
+                      size="md"
+                      colorVariant="colorful"
+                      strength={0.7}
+                      theme="dark"
+                      borderRadius={0}
+                      className="h-full"
+                    >
+                      <div className="h-full bg-background border border-border">
+                        {cardInner}
+                      </div>
+                    </BorderBeam>
+                  </div>
+                );
+              }
+
+              return (
+                <div
+                  key={plan.name}
+                  className={`relative bg-background border border-foreground/10 transition-all duration-700 lg:first:-mr-2 lg:last:-ml-2 ${visibilityClass}`}
+                  style={{ transitionDelay: `${index * 100}ms` }}
+                >
+                  {cardInner}
+                </div>
+              );
+            })}
           </div>
         </div>
 

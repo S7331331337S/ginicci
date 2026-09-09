@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { BorderBeam } from "@/components/ui/border-beam";
 
 export function CtaSection() {
   const [isVisible, setIsVisible] = useState(false);
@@ -33,10 +34,18 @@ export function CtaSection() {
   return (
     <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-        <div
-          className={`relative border border-foreground transition-all duration-1000 ${
+        <BorderBeam
+          size="md"
+          colorVariant="colorful"
+          strength={0.7}
+          theme="dark"
+          borderRadius={0}
+          className={`transition-all duration-1000 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
+        >
+        <div
+          className="relative border border-foreground bg-background"
           onMouseMove={handleMouseMove}
         >
           {/* Spotlight effect */}
@@ -62,16 +71,24 @@ export function CtaSection() {
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-start gap-4">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="bg-foreground hover:bg-foreground/90 text-background px-8 h-14 text-base rounded-full group"
+                  <BorderBeam
+                    size="sm"
+                    colorVariant="colorful"
+                    strength={0.7}
+                    theme="dark"
+                    className="inline-flex rounded-full"
                   >
-                    <Link href="/onboarding">
-                      Talk to Northstar
-                      <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                  </Button>
+                    <Button
+                      asChild
+                      size="lg"
+                      className="bg-foreground hover:bg-foreground/90 text-background px-8 h-14 text-base rounded-full group"
+                    >
+                      <Link href="/sign-up">
+                        Talk to Northstar
+                        <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </Button>
+                  </BorderBeam>
                   <Button
                     asChild
                     size="lg"
@@ -102,6 +119,7 @@ export function CtaSection() {
           <div className="absolute top-0 right-0 w-32 h-32 border-b border-l border-foreground/10" />
           <div className="absolute bottom-0 left-0 w-32 h-32 border-t border-r border-foreground/10" />
         </div>
+        </BorderBeam>
       </div>
     </section>
   );
