@@ -125,13 +125,13 @@ export function HowItWorksSection() {
               {/* Step number with animated line */}
               <div className="flex items-center gap-4 mb-8">
                 <span className={`text-4xl font-display transition-colors duration-300 ${
-                  activeStep === index ? "word-gradient" : "text-white/20"
+                  activeStep === index ? "text-[#eca8d6]" : "text-white/20"
                 }`}>
                   {step.number}
                 </span>
                 <div className="flex-1 h-px bg-white/10 overflow-hidden">
                   {activeStep === index && (
-                    <div className="h-full beam-trace-fill animate-progress" />
+                    <div className="h-full bg-[#eca8d6]/50 animate-progress" />
                   )}
                 </div>
               </div>
@@ -152,7 +152,7 @@ export function HowItWorksSection() {
               </p>
 
               {/* Active indicator */}
-              <div className={`absolute bottom-0 left-0 right-0 h-1 beam-trace-fill transition-transform duration-500 origin-left ${
+              <div className={`absolute bottom-0 left-0 right-0 h-1 bg-[#eca8d6] transition-transform duration-500 origin-left ${
                 activeStep === index ? "scale-x-100" : "scale-x-0"
               }`} />
             </button>
@@ -168,11 +168,8 @@ export function HowItWorksSection() {
           from { width: 0%; }
           to { width: 100%; }
         }
-        @keyframes beam-trace-shift-local {
-          to { background-position: 300% 0; }
-        }
         .animate-progress {
-          animation: progress 6s linear forwards, beam-trace-shift-local 4s linear infinite;
+          animation: progress 6s linear forwards;
         }
       `}</style>
     </section>
