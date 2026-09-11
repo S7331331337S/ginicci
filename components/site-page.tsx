@@ -11,7 +11,7 @@ interface SitePageProps {
 
 export function SitePage({ eyebrow, title, description, children }: SitePageProps) {
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-background">
+    <main className="keyboard-safe-page relative bg-background">
       <Navigation />
 
       {/* Header band — dark so the transparent nav stays readable */}

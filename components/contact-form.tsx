@@ -52,6 +52,7 @@ export function ContactForm() {
           <input
             name="name"
             required
+            autoComplete="name"
             placeholder="Your name"
             className="border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary transition-colors"
           />
@@ -62,6 +63,8 @@ export function ContactForm() {
             name="email"
             type="email"
             required
+            autoComplete="email"
+            inputMode="email"
             placeholder="you@company.com"
             className="border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary transition-colors"
           />
@@ -71,6 +74,7 @@ export function ContactForm() {
         <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Company</span>
         <input
           name="company"
+          autoComplete="organization"
           placeholder="Company (optional)"
           className="border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary transition-colors"
         />
@@ -81,6 +85,7 @@ export function ContactForm() {
           name="message"
           required
           rows={5}
+          enterKeyHint="enter"
           placeholder="Tell us what you're building..."
           className="border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary transition-colors resize-none"
         />

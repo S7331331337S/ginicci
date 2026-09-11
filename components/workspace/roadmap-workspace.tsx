@@ -33,7 +33,7 @@ export function RoadmapWorkspace({ name, roadmap }: { name: string; roadmap: Roa
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 lg:px-12 lg:py-16">
+    <main className="keyboard-safe-page bg-background px-6 py-10 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-5xl">
         <header className="border-b border-border pb-8">
           <p className="font-mono text-xs uppercase tracking-[0.24em] text-primary">Northstar / member workspace</p>
@@ -45,17 +45,17 @@ export function RoadmapWorkspace({ name, roadmap }: { name: string; roadmap: Roa
           <div className="space-y-6 border border-border bg-card p-6 sm:p-8">
             <label className="block">
               <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your north star</span>
-              <textarea value={northStar} onChange={(event) => setNorthStar(event.target.value)} rows={3} placeholder="The outcome you are working toward..." className="mt-3 w-full resize-none border border-border bg-background px-4 py-3 outline-none focus:border-primary" />
+              <textarea value={northStar} onChange={(event) => setNorthStar(event.target.value)} rows={3} placeholder="The outcome you are working toward..." className="mt-3 w-full resize-none border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary md:text-sm" />
             </label>
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Three priorities</p>
               <div className="mt-3 space-y-3">
-                {priorities.map((priority, index) => <input key={index} value={priority} onChange={(event) => setPriorities((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Priority ${index + 1}`} className="w-full border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />)}
+                {priorities.map((priority, index) => <input key={index} value={priority} onChange={(event) => setPriorities((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Priority ${index + 1}`} className="w-full border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary md:text-sm" />)}
               </div>
             </div>
             <label className="block">
               <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Next action</span>
-              <input value={nextAction} onChange={(event) => setNextAction(event.target.value)} placeholder="The one action that moves this forward..." className="mt-3 w-full border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+              <input value={nextAction} onChange={(event) => setNextAction(event.target.value)} placeholder="The one action that moves this forward..." className="mt-3 w-full border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary md:text-sm" />
             </label>
           </div>
 

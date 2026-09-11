@@ -276,7 +276,7 @@ export function NorthstarChat({
           <ConversationScrollButton />
         </Conversation>
 
-        <div className="border-t border-border bg-background/80 px-5 py-4 sm:px-8">
+        <div className="composer-safe border-t border-border bg-background/80 px-5 pt-4 sm:px-8">
           <PromptInput
             className="mx-auto max-w-3xl"
             onSubmit={(message) => {
@@ -287,6 +287,9 @@ export function NorthstarChat({
               <PromptInputTextarea
                 placeholder="Tell Northstar where you are starting..."
                 aria-label="Message Northstar"
+                enterKeyHint="send"
+                autoComplete="off"
+                className="text-base"
               />
             </PromptInputBody>
             <PromptInputFooter className="justify-end">
