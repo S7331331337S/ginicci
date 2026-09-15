@@ -4,8 +4,6 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-const words = ["connects", "develops", "collaborates", "grows"];
-
 function BlurWord({ word, trigger }: { word: string; trigger: number }) {
   const letters = word.split("");
   const STAGGER = 45;      // ms between each letter
@@ -108,17 +106,9 @@ function BlurWord({ word, trigger }: { word: string; trigger: number }) {
 
 export function HeroSection() {
   const [isVisible, setIsVisible] = useState(false);
-  const [wordIndex, setWordIndex] = useState(0);
 
   useEffect(() => {
     setIsVisible(true);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % words.length);
-    }, 2500);
-    return () => clearInterval(interval);
   }, []);
 
   return (
@@ -187,13 +177,8 @@ export function HeroSection() {
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
             }`}
           >
-            <span className="block whitespace-normal sm:whitespace-nowrap text-balance">Build what comes next.</span>
-            <span className="block whitespace-normal sm:whitespace-nowrap text-balance">
-              An ecosystem that{" "}
-              <span className="relative inline-block">
-                <BlurWord word={words[wordIndex]} trigger={wordIndex} />
-              </span>
-            </span>
+            <span className="block whitespace-normal sm:whitespace-nowrap text-balance">Make your next move.</span>
+            <span className="block whitespace-normal sm:whitespace-nowrap text-balance">Built for momentum.</span>
           </h1>
         </div>
         <div
