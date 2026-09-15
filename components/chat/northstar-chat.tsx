@@ -20,6 +20,7 @@ import {
   PromptInputFooter,
   PromptInputSubmit,
   PromptInputTextarea,
+  usePromptInputController,
 } from "@/components/ai-elements/prompt-input"
 import { saveConversation } from "@/app/actions/conversation"
 import { ArtifactPanel } from "@/components/chat/artifact-panel"
@@ -31,6 +32,7 @@ import {
   TierCard,
 } from "@/components/chat/tool-cards"
 import { Button } from "@/components/ui/button"
+import { Mic, MicOff } from "lucide-react"
 import { OFFERINGS } from "@/lib/offerings"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
 import type { NorthstarMember } from "@/lib/northstar/members"
@@ -39,6 +41,119 @@ import { emptyRoadmap, type ConnectionBrief, type NorthstarRoadmap, type ThirtyD
 function createConversationId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID()
   return `ns_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+}
+
+type SpeechRecognitionInstance = {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  start: () => void
+  stop: () => void
+  onstart: (() => void) | null
+  onend: (() => void) | null
+  onerror: ((event: { error: string }) => void) | null
+  onresult: ((event: {
+    resultIndex: number
+    results: ArrayLike<ArrayLike<{ transcript: string; isFinal: boolean }>>
+  }) => void) | null
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance
+
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionConstructor
+    webkitSpeechRecognition?: SpeechRecognitionConstructor
+  }
+}
+
+function VoicePromptButton({ disabled }: { disabled?: boolean }) {
+  const { textInput } = usePromptInputController()
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+  const baseTextRef = useRef("")
+  const [recording, setRecording] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+
+  useEffect(() => () => recognitionRef.current?.stop(), [])
+
+  function startRecording() {
+    if (disabled || recording) return
+    const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition
+    if (!Recognition) {
+      setMessage("Voice input is not supported in this browser.")
+      return
+    }
+
+    const recognition = new Recognition()
+    baseTextRef.current = textInput.value.trim()
+    recognition.continuous = true
+    recognition.interimResults = true
+    recognition.lang = "en-US"
+    recognition.onstart = () => {
+      setMessage(null)
+      setRecording(true)
+    }
+    recognition.onresult = (event) => {
+      let transcript = ""
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        transcript += event.results[index]?.[0]?.transcript ?? ""
+      }
+      const prefix = baseTextRef.current ? `${baseTextRef.current} ` : ""
+      textInput.setInput(`${prefix}${transcript}`.trim())
+    }
+    recognition.onerror = (event) => {
+      setRecording(false)
+      setMessage(event.error === "not-allowed" ? "Microphone access was blocked." : "Could not hear that. Try again.")
+    }
+    recognition.onend = () => {
+      setRecording(false)
+      recognitionRef.current = null
+    }
+    recognitionRef.current = recognition
+    try {
+      recognition.start()
+    } catch {
+      setRecording(false)
+      setMessage("Voice input could not start. Try again.")
+    }
+  }
+
+  function stopRecording() {
+    recognitionRef.current?.stop()
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        type="button"
+        size="icon"
+        variant={recording ? "default" : "ghost"}
+        disabled={disabled}
+        aria-label={recording ? "Release to stop voice input" : "Hold to speak"}
+        aria-pressed={recording}
+        title={message ?? (recording ? "Release to stop" : "Hold to speak")}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId)
+          startRecording()
+        }}
+        onPointerUp={stopRecording}
+        onPointerCancel={stopRecording}
+        onKeyDown={(event) => {
+          if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
+            event.preventDefault()
+            startRecording()
+          }
+        }}
+        onKeyUp={(event) => {
+          if (event.key === "Enter" || event.key === " ") stopRecording()
+        }}
+      >
+        {recording ? <MicOff data-icon="inline-start" /> : <Mic data-icon="inline-start" />}
+      </Button>
+      {recording ? <span className="sr-only" aria-live="polite">Listening</span> : null}
+      {message ? <span className="sr-only" role="status">{message}</span> : null}
+    </div>
+  )
 }
 
 function latestToolOutput<T>(messages: NorthstarUIMessage[], type: string): T | null {
@@ -302,6 +417,7 @@ export function NorthstarChat({
               />
             </PromptInputBody>
             <PromptInputFooter className="justify-end">
+              <VoicePromptButton disabled={busy} />
               <PromptInputSubmit status={status} onStop={() => stop()} />
             </PromptInputFooter>
           </PromptInput>
