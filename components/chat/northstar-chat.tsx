@@ -258,9 +258,18 @@ export function NorthstarChat({
                   </Message>
                 ))}
                 {busy ? (
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#eca8d6]">
+                  <div
+                    className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#eca8d6]"
+                    aria-live="polite"
+                    aria-label={status === "submitted" ? "Northstar is preparing a response" : "Northstar is streaming a response"}
+                  >
+                    <span aria-hidden="true" className="flex gap-1">
+                      <span className="size-1 animate-pulse rounded-full bg-current [animation-delay:-200ms]" />
+                      <span className="size-1 animate-pulse rounded-full bg-current [animation-delay:-100ms]" />
+                      <span className="size-1 animate-pulse rounded-full bg-current" />
+                    </span>
                     {status === "submitted" ? "Northstar is on it..." : "Northstar is working..."}
-                  </p>
+                  </div>
                 ) : null}
                 {error ? (
                   <div className="border border-destructive/40 bg-destructive/10 p-4 text-sm">
