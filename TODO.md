@@ -1,8 +1,8 @@
 # Ginicci Northstar To-Do
 
-- [ ] Add automated tests for `lib/northstar/persist.ts` upsert edge cases.
-- [ ] Add integration coverage for `/api/chat` tool-call sequencing.
-- [ ] Add authenticated end-to-end flow for onboarding → sign-up → dashboard.
-- [ ] Add Stripe checkout test coverage for paid-tier enforcement.
-- [ ] Improve migration/deploy docs for production rollout checks.
-- [ ] Add structured observability for Northstar tool outcomes and failures.
+- [ ] Add automated tests for `lib/northstar/persist.ts` and memory recall fallbacks.
+- [ ] Add integration coverage for `/api/chat` lane routing and tool-call sequencing.
+- [ ] Add authenticated end-to-end flow for sign-up → first conversation → memory + todos.
+- [ ] Wire Stripe webhooks so `northstar_members.tier` updates after Builder checkout.
+- [ ] Enable image render on the media lane when a gateway image model is confirmed.
+- [ ] Add structured observability for Northstar tool outcomes, embeddings, and cron.

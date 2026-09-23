@@ -35,12 +35,16 @@ export type TierRecommendation = {
   rationale: string
 }
 
+export type ConversationKind = "chat" | "milestone"
+
 export type ConversationRecord = {
   id: string
   title: string
   offering: OfferingId | null
   messages: UIMessage[]
   updatedAt: string
+  kind: ConversationKind
+  milestoneTodoId: string | null
 }
 
 export function emptyRoadmap(): NorthstarRoadmap {

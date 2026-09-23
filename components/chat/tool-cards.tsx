@@ -204,3 +204,23 @@ export function TierCard({
     </ToolFrame>
   )
 }
+
+export function SimpleToolCard({
+  label,
+  title,
+  body,
+  state,
+}: {
+  label: string
+  title?: string
+  body?: string
+  state?: string
+}) {
+  return (
+    <ToolFrame label={label} state={state}>
+      {title ? <p className="font-display text-xl">{title}</p> : null}
+      {body ? <p className={`text-sm leading-6 text-muted-foreground ${title ? "mt-2" : ""}`}>{body}</p> : null}
+      {!title && !body ? <p className="text-sm text-muted-foreground">Working...</p> : null}
+    </ToolFrame>
+  )
+}

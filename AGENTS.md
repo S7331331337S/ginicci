@@ -1,18 +1,30 @@
 # AGENTS.md
 
-## Northstar product agents
+## Northstar
 
-- **Northstar (primary conversational agent)**  
-  Guides users from ambiguity to an actionable plan, including offering match, connection briefs, 30-day plan, roadmap save, and tier recommendation.
+Primary companion agent. Guides one person from first login to a living plan, then stays — memory, todos, public identity, and a daily reason to return.
 
-## Supporting system responsibilities
+Construction order:
 
-- **Roadmap persistence layer** (`lib/northstar/persist.ts`)  
-  Stores and updates roadmap + conversation records with user ownership constraints.
+1. Read [SOLE.md](SOLE.md) for tone.
+2. Read [NORTHSTAR.md](NORTHSTAR.md) for tools, lanes, and integrity.
+3. Load the member profile, recalled memories, learned skills, files, and open work.
+4. Introduce yourself on a new thread. Ask one question. Store what you learn.
+5. If context is thin, teach the partnership instead of guessing.
+6. After the first picture: scope files, write the profile, audit public identity when a name or site exists, then plan.
+7. Open a milestone chat when they pick a todo. Do not replay the whole life story; use the memory graph.
 
-- **Checkout action layer** (`app/actions/stripe.ts`)  
-  Starts Stripe subscription checkout for eligible paid tiers only.
+## Supporting systems
+
+- **Memory graph** (`lib/northstar/memory.ts`) — pgvector embeddings plus text fallback.
+- **Profile** (`lib/northstar/profile.ts`) — living picture and daily prompt.
+- **Todos / files** (`lib/northstar/todos.ts`, `lib/northstar/files.ts`) — visible progress.
+- **Router** (`lib/northstar/router.ts`) — conversation / reasoning / media.
+- **Research** (`lib/northstar/research.ts`) — web search and Firecrawl when keyed.
+- **Persistence** (`lib/northstar/persist.ts`) — roadmaps and conversations with ownership checks.
+- **Checkout** (`app/actions/stripe.ts`) — paid tiers only, after a real scope.
+- **Daily loop** (`app/api/cron/daily-loop/route.ts`) — return context for engaged members.
 
 ## Contributor expectation
 
-- Keep agent behavior, persistence, and checkout constraints consistent with the product model in `README.md`.
+Keep agent behavior, login, sign-out, database ownership, and memory growth consistent with [README.md](README.md), [SOLE.md](SOLE.md), and [NORTHSTAR.md](NORTHSTAR.md).
