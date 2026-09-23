@@ -1,4 +1,4 @@
-import { runDailyLoopOrFallback } from "@/lib/northstar/workflows/daily-loop"
+import { runDailyLoopOrFallback } from "@/lib/northstar/workflows/launch"
 
 export const maxDuration = 60
 

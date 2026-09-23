@@ -1,4 +1,4 @@
-import { runBillingSyncOrFallback } from "@/lib/northstar/workflows/billing-sync"
+import { runBillingSyncOrFallback } from "@/lib/northstar/workflows/launch"
 
 export const maxDuration = 60
 
