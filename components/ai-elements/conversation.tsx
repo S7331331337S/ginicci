@@ -5,15 +5,15 @@ import { cn } from "@/lib/utils";
 import type { UIMessage } from "ai";
 import { ArrowDownIcon, DownloadIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
 
 export type ConversationProps = ComponentProps<typeof StickToBottom>;
 
 export const Conversation = ({ className, ...props }: ConversationProps) => (
   <StickToBottom
-    className={cn("relative flex-1 overflow-y-hidden", className)}
-    initial="smooth"
+    className={cn("relative min-h-0 flex-1 overflow-y-auto", className)}
+    initial="instant"
     resize="smooth"
     role="log"
     {...props}
@@ -50,7 +50,7 @@ export const ConversationEmptyState = ({
 }: ConversationEmptyStateProps) => (
   <div
     className={cn(
-      "flex size-full flex-col items-center justify-center gap-3 p-8 text-center",
+      "flex min-h-full w-full flex-col items-stretch justify-start gap-3 p-8 text-center",
       className
     )}
     {...props}
@@ -71,6 +71,23 @@ export const ConversationEmptyState = ({
 
 export type ConversationScrollButtonProps = ComponentProps<typeof Button>;
 
+export const ConversationFollow = ({
+  active,
+  signal,
+}: {
+  active: boolean
+  signal?: string | number
+}) => {
+  const { scrollToBottom } = useStickToBottomContext();
+
+  useEffect(() => {
+    if (!active) return;
+    void scrollToBottom();
+  }, [active, signal, scrollToBottom]);
+
+  return null;
+};
+
 export const ConversationScrollButton = ({
   className,
   ...props
@@ -78,25 +95,27 @@ export const ConversationScrollButton = ({
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
 
   const handleScrollToBottom = useCallback(() => {
-    scrollToBottom();
+    void scrollToBottom();
   }, [scrollToBottom]);
 
+  if (isAtBottom) return null;
+
   return (
-    !isAtBottom && (
-      <Button
-        className={cn(
-          "absolute bottom-4 left-[50%] translate-x-[-50%] rounded-full dark:bg-background dark:hover:bg-muted",
-          className
-        )}
-        onClick={handleScrollToBottom}
-        size="icon"
-        type="button"
-        variant="outline"
-        {...props}
-      >
-        <ArrowDownIcon className="size-4" />
-      </Button>
-    )
+    <Button
+      aria-label="Jump to latest message"
+      className={cn(
+        "absolute bottom-4 left-1/2 z-20 h-10 -translate-x-1/2 rounded-full border-border bg-background px-3 shadow-lg hover:bg-muted",
+        className
+      )}
+      onClick={handleScrollToBottom}
+      size="sm"
+      type="button"
+      variant="outline"
+      {...props}
+    >
+      <ArrowDownIcon className="size-4" />
+      <span className="font-mono text-[10px] uppercase tracking-widest">Latest</span>
+    </Button>
   );
 };
 

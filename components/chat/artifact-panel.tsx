@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Check, Save } from "lucide-react"
 import { saveRoadmap } from "@/app/actions/roadmap"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { getOffering } from "@/lib/offerings"
 import type { MemberTier } from "@/lib/northstar/members"
 import type { ConnectionBrief, NorthstarRoadmap, ThirtyDayPlan } from "@/lib/northstar/types"
@@ -19,6 +20,7 @@ export function ArtifactPanel({
   firstScopeReady,
   memberTier,
   onSaved,
+  className,
 }: {
   roadmap: NorthstarRoadmap
   connections: ConnectionBrief[]
@@ -29,6 +31,7 @@ export function ArtifactPanel({
   firstScopeReady: boolean
   memberTier: MemberTier
   onSaved?: () => void
+  className?: string
 }) {
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle")
   const [error, setError] = useState("")
@@ -61,7 +64,7 @@ export function ArtifactPanel({
   const showUpgrade = firstScopeReady && memberTier === "explorer"
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-l border-border bg-card/40">
+    <aside className={cn("flex h-full min-h-0 flex-col border-l border-border bg-card/40", className)}>
       <div className="border-b border-border px-5 py-5">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eca8d6]">Your Northstar</p>
         <h2 className="mt-2 font-display text-2xl leading-tight">A plan you can work.</h2>

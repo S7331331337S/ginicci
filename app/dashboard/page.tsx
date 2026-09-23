@@ -1,7 +1,5 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { NorthstarChat } from "@/components/chat/northstar-chat"
 import { MemberHeader } from "@/components/workspace/member-header"
 import { WorkspaceRail } from "@/components/workspace/workspace-rail"
@@ -41,14 +39,6 @@ export default async function DashboardPage({
   return (
     <main className="app-shell flex flex-col bg-background">
       <MemberHeader name={session.user.name} />
-      <div className="flex items-center justify-between border-b border-border px-5 py-3 lg:hidden">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#eca8d6]">
-          {todos.filter((todo) => todo.status !== "done").length} open
-        </p>
-        <Button asChild size="sm" variant="outline">
-          <Link href="/dashboard?new=1">New chat</Link>
-        </Button>
-      </div>
       <div className="flex min-h-0 flex-1">
         <WorkspaceRail
           conversations={conversations}
@@ -67,6 +57,18 @@ export default async function DashboardPage({
           member={member}
           milestoneTodoId={startFresh ? null : requested?.milestoneTodoId}
           introComplete={Boolean(profile?.introComplete)}
+          openTodos={todos.filter((todo) => todo.status !== "done").length}
+          workspaceRail={
+            <WorkspaceRail
+              embedded
+              conversations={conversations}
+              activeId={startFresh ? undefined : requested?.id}
+              roadmap={roadmap}
+              todos={todos}
+              dailyPrompt={profile?.dailyPrompt}
+              attachments={attachments}
+            />
+          }
         />
       </div>
     </main>
