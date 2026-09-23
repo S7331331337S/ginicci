@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { pool } from '@/lib/db'
 import { seedMember } from '@/lib/northstar/members'
+import { sendVerificationEmail } from '@/lib/email'
 
 const originValues = [
   process.env.V0_RUNTIME_URL,
@@ -14,7 +15,14 @@ const originValues = [
 export const auth = betterAuth({
   database: pool,
   secret: process.env.BETTER_AUTH_SECRET,
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, requireEmailVerification: true },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendVerificationEmail({ email: user.email, name: user.name, url })
+    },
+  },
   baseURL: process.env.BETTER_AUTH_URL || originValues[0],
   trustedOrigins: ['http://localhost:3000', ...originValues],
   databaseHooks: {

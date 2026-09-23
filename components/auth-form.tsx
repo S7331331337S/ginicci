@@ -18,7 +18,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       ? await authClient.signUp.email({ email: String(data.get('email')), password: String(data.get('password')), name: String(data.get('name')) })
       : await authClient.signIn.email({ email: String(data.get('email')), password: String(data.get('password')) })
     if (result.error) {
-      setError("We couldn't complete that request. Check your details and try again.")
+      setError(result.error.message || "We couldn't complete that request. Check your details and try again.")
+    } else if (mode === 'sign-up') {
+      setError('Check your inbox to confirm your email address before signing in.')
     } else {
       await seedCurrentMember()
       router.push('/dashboard')

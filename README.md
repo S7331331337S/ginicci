@@ -61,7 +61,7 @@ App runs on [http://localhost:3000](http://localhost:3000).
 ## Scripts
 
 - `npm run dev` — start development server
-- `npm run build` — production build
+- `npm run build` — apply idempotent database migrations, then run the production build
 - `npm run start` — run production server
 - `npm run lint` — lint source
 - `npm run test` — unit tests for Northstar helpers
