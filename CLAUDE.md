@@ -4,7 +4,7 @@ This repository is the production codebase for **Ginicci Northstar**, a companio
 
 ## Project context
 
-- Login first. Free Explorer account on `/sign-up`, return on `/sign-in`, leave on sign out. There is no guest AI.
+- Login first. Free Explorer account on `/sign-up`, confirm email, then `/account/continue` seeds the member and a Stripe customer. Return on `/sign-in`, leave on sign out. There is no guest AI.
 - `/dashboard` is the workspace: threads, chat, todos, files, daily return prompt.
 - `/onboarding` only redirects to sign-up or the dashboard.
 - `/api/chat` is the Northstar tool loop. It requires a session, consumes a daily quota, recalls pgvector memory, and routes to a cheap or reasoning model.
@@ -13,7 +13,8 @@ This repository is the production codebase for **Ginicci Northstar**, a companio
 - `/api/files` is the signed-in upload API for photos, PDFs, and text. Bytes stay in Postgres and are served only to the owner.
 - `/api/transcribe` and `/api/speech` are signed-in voice routes (Whisper + TTS via AI Gateway).
 - Soul and contract: [SOLE.md](SOLE.md), [NORTHSTAR.md](NORTHSTAR.md).
-- Stripe checkout in `app/actions/stripe.ts` is for paid tiers after the first real scope.
+- Stripe checkout in `app/actions/stripe.ts` is for Builder after the first real scope. Explorer stays free; Builder is a 7-day trial that converts automatically.
+- `/api/stripe/webhook` and `/api/cron/billing-sync` keep member tier in sync. Durable workflows live in `lib/northstar/workflows/` for the daily loop, billing reconcile, and identity audit.
 
 ## Agent construction
 

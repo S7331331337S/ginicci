@@ -182,7 +182,7 @@ export function ArtifactPanel({
           <div className="mb-4 border border-[#eca8d6]/40 bg-[#eca8d6]/5 p-4">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#eca8d6]">First scope ready</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Your Explorer account is seeded. Continue with Builder to run the plan with a 14-day trial.
+              Your Explorer account is seeded. Continue with Builder to run the plan with a 7-day trial that converts to monthly.
             </p>
             <Button asChild className="mt-3 w-full">
               <Link href="/checkout?tier=builder&interval=annual">Continue with Builder</Link>
@@ -200,7 +200,7 @@ export function ArtifactPanel({
         ) : null}
         {!showUpgrade ? (
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Builder includes a 14-day trial after your first scope.
+            Builder includes a 7-day trial after your first scope, then converts to monthly.
           </p>
         ) : null}
       </div>

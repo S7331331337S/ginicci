@@ -3,13 +3,25 @@
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { stripe } from "@/lib/stripe"
+import { ensureAccount } from "@/lib/northstar/account"
+import { syncMemberFromStripe } from "@/lib/northstar/billing"
 import { getTier, type BillingInterval } from "@/lib/tiers"
+
+function integrationIdentifier(label: string) {
+  const suffix = Array.from({ length: 8 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("")
+  return `${label}_${suffix}`
+}
+
+async function requireSessionUser() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user?.id) throw new Error("Sign in to continue.")
+  return session.user
+}
 
 export async function startSubscriptionCheckout(
   tierId: string,
   interval: BillingInterval,
 ) {
-  // Validate the tier and interval server-side; never trust a client price.
   const tier = getTier(tierId)
   if (!tier) throw new Error("Invalid tier")
   if (interval !== "monthly" && interval !== "annual") {
@@ -19,9 +31,16 @@ export async function startSubscriptionCheckout(
     throw new Error("Tier is not eligible for checkout")
   }
 
-  const session = await auth.api.getSession({ headers: await headers() })
+  const user = await requireSessionUser()
+  const member = await ensureAccount({
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+  })
+  if (!member?.stripeCustomerId) {
+    throw new Error("Could not attach this account to billing yet. Try again in a moment.")
+  }
 
-  // `annual` cents are the per-month equivalent; bill the full year up front.
   const unitAmount =
     interval === "annual"
       ? tier.priceInCents.annual * 12
@@ -31,7 +50,10 @@ export async function startSubscriptionCheckout(
     ui_mode: "embedded_page",
     mode: "subscription",
     redirect_on_completion: "never",
-    ...(session?.user?.email ? { customer_email: session.user.email } : {}),
+    customer: member.stripeCustomerId,
+    client_reference_id: user.id,
+    payment_method_collection: "always",
+    integration_identifier: integrationIdentifier("northstar_builder"),
     line_items: [
       {
         price_data: {
@@ -53,15 +75,50 @@ export async function startSubscriptionCheckout(
       metadata: {
         tierId: tier.id,
         interval,
-        ...(session?.user?.id ? { userId: session.user.id } : {}),
+        userId: user.id,
       },
     },
     metadata: {
       tierId: tier.id,
       interval,
-      ...(session?.user?.id ? { userId: session.user.id } : {}),
+      userId: user.id,
     },
   })
 
   return checkout.client_secret
+}
+
+export async function syncCurrentBilling() {
+  const user = await requireSessionUser().catch(() => null)
+  if (!user) return { synced: false as const }
+  const member = await ensureAccount({
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+  })
+  if (!member?.stripeCustomerId) return { synced: false as const, tier: member?.tier ?? "explorer" }
+  await syncMemberFromStripe(user.id, member.stripeCustomerId)
+  return { synced: true as const, tier: member.tier }
+}
+
+export async function startBillingPortal() {
+  const user = await requireSessionUser()
+  const member = await ensureAccount({
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+  })
+  if (!member?.stripeCustomerId) {
+    throw new Error("No billing customer is attached to this account yet.")
+  }
+  const origin =
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000")
+  const portal = await stripe.billingPortal.sessions.create({
+    customer: member.stripeCustomerId,
+    return_url: `${origin}/dashboard`,
+  })
+  return portal.url
 }
