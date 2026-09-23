@@ -8,6 +8,7 @@ This repository is the production codebase for **Ginicci Northstar**, a companio
 - `/dashboard` is the workspace: threads, chat, todos, files, daily return prompt.
 - `/onboarding` only redirects to sign-up or the dashboard.
 - `/api/chat` is the Northstar tool loop. It requires a session, consumes a daily quota, recalls pgvector memory, and routes to a cheap or reasoning model.
+- `proxy.ts` is the Next.js 16 network gate (formerly `middleware.ts`). Cookie presence is only a first check; route handlers still verify the session.
 - Persistence: Better Auth + Neon Postgres. Long-term companion state lives in `northstar_profiles`, `northstar_memories` (pgvector), `northstar_todos`, `northstar_workspace_files`, `northstar_attachments`, and conversations.
 - `/api/files` is the signed-in upload API for photos, PDFs, and text. Bytes stay in Postgres and are served only to the owner.
 - Soul and contract: [SOLE.md](SOLE.md), [NORTHSTAR.md](NORTHSTAR.md).

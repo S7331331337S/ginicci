@@ -4,7 +4,7 @@ import { getSessionCookie } from "better-auth/cookies"
 
 const PROTECTED = ["/dashboard", "/checkout", "/api/chat", "/api/files"]
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const needsSession = PROTECTED.some((path) => pathname === path || pathname.startsWith(`${path}/`))
   if (!needsSession) return NextResponse.next()

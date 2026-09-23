@@ -32,7 +32,7 @@ Four offerings:
 
 ## Tech stack
 
-- Next.js 16 / React 19
+- Next.js 16 / React 19 (`proxy.ts` for the session gate; `middleware.ts` is deprecated in 16.0)
 - Better Auth (email/password, Postgres sessions)
 - Neon/Postgres (`pg`) with pgvector
 - Vercel AI SDK, AI Gateway, and AI Elements
