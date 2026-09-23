@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport } from "ai"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Conversation,
   ConversationContent,
@@ -15,6 +15,7 @@ import {
   MessageContent,
   MessageResponse,
 } from "@/components/ai-elements/message"
+import { SpeechInput } from "@/components/ai-elements/speech-input"
 import {
   PromptInput,
   PromptInputActionAddAttachments,
@@ -23,19 +24,23 @@ import {
   PromptInputActionMenuTrigger,
   PromptInputBody,
   PromptInputFooter,
+  PromptInputProvider,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
   usePromptInputAttachments,
+  usePromptInputController,
   type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input"
+import { lastAssistantText, speakableText } from "@/lib/northstar/speakable"
+import { Volume2, VolumeX } from "lucide-react"
 import { saveConversation } from "@/app/actions/conversation"
 import { ArtifactPanel } from "@/components/chat/artifact-panel"
 import { Button } from "@/components/ui/button"
 import { WorkspaceMobileNav } from "@/components/workspace/workspace-mobile"
 import type { ReactNode } from "react"
 import { OFFERINGS } from "@/lib/offerings"
-import type { FileUIPart } from "ai"
+import type { ChatStatus, FileUIPart } from "ai"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
 import type { AttachmentRecord } from "@/lib/northstar/attachments"
 import type { NorthstarMember } from "@/lib/northstar/members"
@@ -126,6 +131,7 @@ export function NorthstarChat({
         kind: milestoneTodoId ? "milestone" : "chat",
         milestoneTodoId: milestoneTodoId ?? null,
       })
+      void playReply(nextMessages)
     },
   })
 
@@ -165,15 +171,57 @@ export function NorthstarChat({
   const connections = connectionResult?.connections ?? []
   const plan = planResult
 
+  const [speakReplies, setSpeakReplies] = useState(false)
+  const [voiceError, setVoiceError] = useState<string | null>(null)
+  const speakRepliesRef = useRef(false)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  useEffect(() => {
+    speakRepliesRef.current = speakReplies
+  }, [speakReplies])
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause()
+      audioRef.current = null
+    }
+  }, [])
+
   const greeting = useMemo(() => {
     if (introComplete && userName) {
-      return `${userName}, I still have your north star. Talk, pick a todo, or start a new line of work.`
+      return `${userName}, pick up the thread — or start a new one.`
     }
     if (userName) {
-      return `${userName}, I am Northstar — your companion and strategist inside Ginicci. I am here to learn who you are becoming, keep that memory, and help you act.`
+      return `${userName}, what's the thing you want to move?`
     }
-    return "I am Northstar. Tell me what you are building, changing, or trying to become. I will store it and walk with you."
+    return "Talk it through — type or use the mic. What's moving for you right now?"
   }, [userName, introComplete])
+
+  async function playReply(messages: NorthstarUIMessage[]) {
+    if (!speakRepliesRef.current) return
+    const spoken = speakableText(lastAssistantText(messages))
+    if (!spoken) return
+    audioRef.current?.pause()
+    try {
+      const response = await fetch("/api/speech", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: spoken }),
+      })
+      if (!response.ok) return
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const audio = new Audio(url)
+      audioRef.current = audio
+      audio.onended = () => {
+        URL.revokeObjectURL(url)
+        if (audioRef.current === audio) audioRef.current = null
+      }
+      await audio.play()
+    } catch {
+      // Playback is optional — keep the typed reply.
+    }
+  }
 
   async function submit(text: string, files: FileUIPart[] = []) {
     const value = text.trim()
@@ -273,14 +321,9 @@ export function NorthstarChat({
                       Northstar / companion
                     </p>
                     <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">
-                      {introComplete ? "Continue the work." : "I am Northstar."}
+                      {introComplete ? "Continue the work." : "What's moving?"}
                     </h1>
                     <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">{greeting}</p>
-                    {!introComplete ? (
-                      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-                        How we work: you talk, I ask one focused question, then I write files, memories, and todos so I do not forget you tomorrow. If you are unsure what to say, tell me your name, the work in front of you, and the future you want.
-                      </p>
-                    ) : null}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {OFFERINGS.map((offering) => (
@@ -384,41 +427,19 @@ export function NorthstarChat({
         </Conversation>
 
         <div className="composer-safe border-t border-border bg-background/80 px-5 pt-4 sm:px-8">
-          <PromptInput
-            className="mx-auto max-w-3xl"
-            multiple
-            accept="image/*,.pdf,.txt,.md,.csv"
-            maxFiles={6}
-            maxFileSize={8 * 1024 * 1024}
-            onSubmit={(message: PromptInputMessage) => submit(message.text, message.files)}
-          >
-            <PromptInputBody>
-              <AttachmentPreview />
-              {uploadError ? (
-                <p className="px-1 pb-2 text-sm text-destructive" role="alert">
-                  {uploadError}
-                </p>
-              ) : null}
-              <PromptInputTextarea
-                placeholder="Tell Northstar where you are starting, or attach a photo..."
-                aria-label="Message Northstar"
-                enterKeyHint="send"
-                autoComplete="off"
-                className="text-base"
-              />
-            </PromptInputBody>
-            <PromptInputFooter>
-              <PromptInputTools>
-                <PromptInputActionMenu>
-                  <PromptInputActionMenuTrigger aria-label="Add files or photos" />
-                  <PromptInputActionMenuContent>
-                    <PromptInputActionAddAttachments />
-                  </PromptInputActionMenuContent>
-                </PromptInputActionMenu>
-              </PromptInputTools>
-              <PromptInputSubmit status={status} onStop={() => stop()} />
-            </PromptInputFooter>
-          </PromptInput>
+          <PromptInputProvider>
+            <NorthstarComposer
+              busy={busy}
+              status={status}
+              stop={stop}
+              uploadError={uploadError}
+              voiceError={voiceError}
+              speakReplies={speakReplies}
+              onSpeakRepliesChange={setSpeakReplies}
+              onVoiceError={setVoiceError}
+              onSubmit={(text, files) => submit(text, files)}
+            />
+          </PromptInputProvider>
         </div>
       </section>
       <div className="hidden min-h-0 lg:block">
@@ -426,5 +447,138 @@ export function NorthstarChat({
       </div>
       </div>
     </div>
+  )
+}
+
+function appendTranscript(current: string, incoming: string) {
+  return [current.trim(), incoming.trim()].filter(Boolean).join(" ").replace(/\s+/g, " ").trim()
+}
+
+function NorthstarComposer({
+  busy,
+  status,
+  stop,
+  uploadError,
+  voiceError,
+  speakReplies,
+  onSpeakRepliesChange,
+  onVoiceError,
+  onSubmit,
+}: {
+  busy: boolean
+  status: ChatStatus
+  stop: () => void
+  uploadError: string | null
+  voiceError: string | null
+  speakReplies: boolean
+  onSpeakRepliesChange: (next: boolean) => void
+  onVoiceError: (message: string | null) => void
+  onSubmit: (text: string, files?: FileUIPart[]) => Promise<void> | void
+}) {
+  const controller = usePromptInputController()
+  const sendAfterStopRef = useRef(false)
+
+  const sendDraft = useCallback(async () => {
+    const text = controller.textInput.value.trim()
+    if (!text || busy) return
+    controller.textInput.clear()
+    await onSubmit(text)
+  }, [busy, controller.textInput, onSubmit])
+
+  const handleAudioRecorded = useCallback(async (audioBlob: Blob) => {
+    onVoiceError(null)
+    const form = new FormData()
+    form.append("file", audioBlob, "voice.webm")
+    const response = await fetch("/api/transcribe", { method: "POST", body: form })
+    const payload = (await response.json()) as { text?: string; error?: string }
+    if (!response.ok || !payload.text) {
+      throw new Error(payload.error || "I could not hear that.")
+    }
+    return payload.text
+  }, [onVoiceError])
+
+  return (
+    <PromptInput
+      className="mx-auto max-w-3xl"
+      multiple
+      accept="image/*,.pdf,.txt,.md,.csv"
+      maxFiles={6}
+      maxFileSize={8 * 1024 * 1024}
+      onSubmit={(message: PromptInputMessage) => onSubmit(message.text, message.files)}
+    >
+      <PromptInputBody>
+        <AttachmentPreview />
+        {uploadError || voiceError ? (
+          <p className="px-1 pb-2 text-sm text-destructive" role="alert">
+            {uploadError || voiceError}
+          </p>
+        ) : null}
+        <PromptInputTextarea
+          placeholder="Talk or type — what's moving?"
+          aria-label="Message Northstar"
+          enterKeyHint="send"
+          autoComplete="off"
+          className="text-base"
+        />
+      </PromptInputBody>
+      <PromptInputFooter>
+        <PromptInputTools>
+          <PromptInputActionMenu>
+            <PromptInputActionMenuTrigger aria-label="Add files or photos" />
+            <PromptInputActionMenuContent>
+              <PromptInputActionAddAttachments />
+            </PromptInputActionMenuContent>
+          </PromptInputActionMenu>
+          <SpeechInput
+            disabled={busy}
+            size="icon-sm"
+            variant="ghost"
+            onAudioRecorded={async (audioBlob) => {
+              try {
+                sendAfterStopRef.current = true
+                return await handleAudioRecorded(audioBlob)
+              } catch (error) {
+                sendAfterStopRef.current = false
+                onVoiceError(error instanceof Error ? error.message : "Voice capture failed.")
+                throw error
+              }
+            }}
+            onTranscriptionChange={(text) => {
+              const next = appendTranscript(controller.textInput.value, text)
+              controller.textInput.setInput(next)
+              if (sendAfterStopRef.current && next) {
+                sendAfterStopRef.current = false
+                void sendDraft()
+              }
+            }}
+            onListeningChange={(listening) => {
+              if (listening) {
+                onSpeakRepliesChange(true)
+                onVoiceError(null)
+                sendAfterStopRef.current = false
+                return
+              }
+              window.setTimeout(() => {
+                if (sendAfterStopRef.current) return
+                void sendDraft()
+              }, 450)
+            }}
+          />
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-label={speakReplies ? "Stop speaking replies" : "Speak replies"}
+            aria-pressed={speakReplies}
+            onClick={() => {
+              onSpeakRepliesChange(!speakReplies)
+            }}
+          >
+            {speakReplies ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+          </Button>
+        </PromptInputTools>
+        <PromptInputSubmit status={status} onStop={() => stop()} />
+      </PromptInputFooter>
+    </PromptInput>
   )
 }
