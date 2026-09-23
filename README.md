@@ -26,7 +26,7 @@ Four offerings:
 
 - `northstar_memories` holds the companion graph (`vector(1536)` when embeddings succeed).
 - Chat sends only recent messages and injects recalled memory so return visits do not replay the whole transcript.
-- A router picks a cheap conversation model or a reasoning model. Media asks for images are briefed; video is not enabled on Explorer.
+- A router picks a cheap conversation model or a reasoning model. Images render through the media lane (`generateImage`); video is not enabled on Explorer.
 - A daily cron writes a return prompt for members who have finished intro.
 
 ## Tech stack

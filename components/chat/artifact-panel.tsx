@@ -13,6 +13,8 @@ export function ArtifactPanel({
   roadmap,
   connections,
   plan,
+  playbook,
+  visual,
   onRoadmapChange,
   firstScopeReady,
   memberTier,
@@ -21,6 +23,8 @@ export function ArtifactPanel({
   roadmap: NorthstarRoadmap
   connections: ConnectionBrief[]
   plan: ThirtyDayPlan | null
+  playbook?: { outcome: string; thisWeek: string; steps?: string[] } | null
+  visual?: { prompt: string; image?: string; message?: string } | null
   onRoadmapChange: (roadmap: NorthstarRoadmap) => void
   firstScopeReady: boolean
   memberTier: MemberTier
@@ -140,6 +144,32 @@ export function ArtifactPanel({
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">30 days</p>
             <p className="mt-2 text-sm leading-6">{plan.theme}</p>
+          </div>
+        ) : null}
+
+        {playbook ? (
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Playbook</p>
+            <p className="mt-2 font-display text-xl leading-tight">{playbook.outcome}</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{playbook.thisWeek}</p>
+            {playbook.steps?.length ? (
+              <ol className="mt-3 list-decimal space-y-1 pl-4 text-sm leading-6 text-muted-foreground">
+                {playbook.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            ) : null}
+          </div>
+        ) : null}
+
+        {visual ? (
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Visual</p>
+            {visual.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={visual.image} alt={visual.prompt} className="mt-3 w-full border border-border" />
+            ) : null}
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{visual.message || visual.prompt}</p>
           </div>
         ) : null}
       </div>

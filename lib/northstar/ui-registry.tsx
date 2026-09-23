@@ -139,7 +139,14 @@ export function renderToolPart(part: ToolPart, key: string): ReactNode {
         />
       )
     case "tool-generateVisual":
-      return <SimpleToolCard key={key} state={state} label="Visual" title={text(output.kind)} body={text(output.message)} />
+      return (
+        <SimpleToolCard key={key} state={state} label="Visual" title={text(output.kind)} body={text(output.message)}>
+          {typeof output.image === "string" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={output.image} alt={text(output.prompt) || "Generated visual"} className="mt-3 w-full border border-border" />
+          ) : null}
+        </SimpleToolCard>
+      )
     default:
       return null
   }

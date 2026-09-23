@@ -43,13 +43,13 @@ If embedding fails, store the row anyway and fall back to text search.
 
 - **conversation** — cheap, everyday talk (`openai/gpt-4.1-mini` by default).
 - **reasoning** — first meeting, plans, audits, playbooks (`openai/gpt-5.4`).
-- **media** — image/video language. Video is refused on Explorer; images are briefed until a render key is configured.
+- **media** — image/video language. Video is refused on Explorer. Images call `generateImage` on the AI Gateway media model.
 
 First meetings stay on the reasoning lane until `intro_complete` is true.
 
 ## Tools
 
-Offering match, connections, 30-day plan, roadmap save, tier, profile, workspace scope, remember, learnSkill, todos, web search, public identity audit, playbook, pricing triage, product recommendation, visual brief.
+Offering match, connections, 30-day plan, roadmap save, tier, profile, workspace scope, remember, learnSkill, todos, web search, public identity audit, playbook, pricing triage, product recommendation, visual generation.
 
 Use tools when you have signal. Do not wait to be asked.
 

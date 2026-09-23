@@ -1,7 +1,9 @@
 import Link from "next/link"
 import { startConversation } from "@/app/actions/conversation"
 import { Button } from "@/components/ui/button"
-import type { ConversationRecord } from "@/lib/northstar/types"
+import type { NorthstarTodo } from "@/lib/northstar/todos"
+import type { ConversationRecord, NorthstarRoadmap } from "@/lib/northstar/types"
+import { getOffering } from "@/lib/offerings"
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" })
@@ -10,19 +12,35 @@ function formatDate(value: string) {
 export function WorkspaceRail({
   conversations,
   activeId,
+  roadmap,
+  todos,
+  dailyPrompt,
 }: {
   conversations: ConversationRecord[]
   activeId?: string
+  roadmap?: NorthstarRoadmap | null
+  todos?: NorthstarTodo[]
+  dailyPrompt?: string
 }) {
+  const offering = getOffering(roadmap?.offering)
+  const railTodos = (todos && todos.length > 0
+    ? todos
+    : [
+        roadmap?.nextAction ? { id: "next", title: roadmap.nextAction, status: "open" as const } : null,
+        ...(roadmap?.priorities ?? []).filter(Boolean).map((title, index) => ({
+          id: `priority-${index}`,
+          title,
+          status: "open" as const,
+        })),
+      ].filter((item): item is { id: string; title: string; status: "open" } => Boolean(item)))
+
   return (
-    <aside className="hidden min-h-0 w-[240px] shrink-0 flex-col border-r border-border bg-card/30 lg:flex">
+    <aside className="hidden min-h-0 w-[260px] shrink-0 flex-col border-r border-border bg-card/30 lg:flex">
       <div className="border-b border-border px-4 py-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eca8d6]">Threads</p>
-        <form action={startConversation} className="mt-3">
-          <Button type="submit" size="sm" className="w-full">
-            New chat
-          </Button>
-        </form>
+        <Button asChild size="sm" className="mt-3 w-full">
+          <Link href="/dashboard?new=1">New chat</Link>
+        </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
         {conversations.length === 0 ? (
@@ -43,7 +61,7 @@ export function WorkspaceRail({
                   >
                     <span className="line-clamp-2">{conversation.title}</span>
                     <span className="mt-1 block font-mono text-[10px] uppercase tracking-widest">
-                      {conversation.kind === "milestone" ? "Milestone" : "Chat"} · {formatDate(conversation.updatedAt)}
+                      {conversation.kind === "milestone" ? "Milestone" : conversation.offering || "Chat"} · {formatDate(conversation.updatedAt)}
                     </span>
                   </Link>
                 </li>
@@ -51,6 +69,45 @@ export function WorkspaceRail({
             })}
           </ul>
         )}
+      </div>
+      <div className="space-y-4 border-t border-border px-4 py-4">
+        {dailyPrompt ? (
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#eca8d6]">Today</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{dailyPrompt}</p>
+          </div>
+        ) : null}
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Project</p>
+          <p className="mt-2 text-sm leading-6">
+            {roadmap?.northStar || "Your north star will land here after the first real conversation."}
+          </p>
+          {offering ? (
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-[#eca8d6]">{offering.title}</p>
+          ) : null}
+        </div>
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Todos</p>
+          {railTodos.length === 0 ? (
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Next action and priorities appear here.</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {railTodos.slice(0, 6).map((todo) => (
+                <li key={todo.id} className="text-sm leading-6">
+                  <span className={todo.status === "done" ? "text-muted-foreground line-through" : ""}>{todo.title}</span>
+                  {todos?.some((item) => item.id === todo.id) ? (
+                    <form action={startConversation} className="mt-1">
+                      <input type="hidden" name="todoId" value={todo.id} />
+                      <Button type="submit" size="sm" variant="ghost" className="h-7 px-0 text-xs">
+                        Work this with Northstar
+                      </Button>
+                    </form>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </aside>
   )

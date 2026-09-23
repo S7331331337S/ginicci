@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport } from "ai"
-import { useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   Conversation,
   ConversationContent,
@@ -22,24 +22,38 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input"
 import { saveConversation } from "@/app/actions/conversation"
+import { ArtifactPanel } from "@/components/chat/artifact-panel"
 import { Button } from "@/components/ui/button"
 import { OFFERINGS } from "@/lib/offerings"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
 import type { NorthstarMember } from "@/lib/northstar/members"
 import { renderToolPart } from "@/lib/northstar/ui-registry"
-import type { NorthstarRoadmap } from "@/lib/northstar/types"
+import { emptyRoadmap, type ConnectionBrief, type NorthstarRoadmap, type ThirtyDayPlan } from "@/lib/northstar/types"
 
 function createConversationId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID()
   return `ns_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
 }
 
+function latestToolOutput<T>(messages: NorthstarUIMessage[], type: string): T | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const parts = messages[index]?.parts ?? []
+    for (let partIndex = parts.length - 1; partIndex >= 0; partIndex -= 1) {
+      const part = parts[partIndex]
+      if (part.type === type && "state" in part && part.state === "output-available" && "output" in part) {
+        return part.output as T
+      }
+    }
+  }
+  return null
+}
+
 export function NorthstarChat({
   userName,
   conversationId,
   initialMessages = [],
-  initialRoadmap: _initialRoadmap,
-  member: _member,
+  initialRoadmap,
+  member,
   milestoneTodoId,
   introComplete,
 }: {
@@ -51,6 +65,8 @@ export function NorthstarChat({
   milestoneTodoId?: string | null
   introComplete?: boolean
 }) {
+  const [roadmap, setRoadmap] = useState<NorthstarRoadmap>(initialRoadmap ?? emptyRoadmap())
+  const [firstScopeReady, setFirstScopeReady] = useState(Boolean(member?.firstScopeAt || initialRoadmap?.northStar))
   const idRef = useRef(conversationId ?? createConversationId())
 
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<NorthstarUIMessage>({
@@ -72,7 +88,41 @@ export function NorthstarChat({
     },
   })
 
+  const offeringMatch = latestToolOutput<{ offering: NorthstarRoadmap["offering"]; rationale: string }>(
+    messages,
+    "tool-matchOffering",
+  )
+  const connectionResult = latestToolOutput<{ connections: ConnectionBrief[] }>(messages, "tool-proposeConnections")
+  const planResult = latestToolOutput<ThirtyDayPlan>(messages, "tool-draftThirtyDayPlan")
+  const playbook = latestToolOutput<{ outcome: string; thisWeek: string; steps?: string[] }>(messages, "tool-buildPlaybook")
+  const visual = latestToolOutput<{ prompt: string; image?: string; message?: string }>(messages, "tool-generateVisual")
+  const savedRoadmap = latestToolOutput<{
+    northStar: string
+    currentPosition: string
+    priorities: string[]
+    nextAction: string
+    offering?: NorthstarRoadmap["offering"]
+    recommendedTier?: string
+    saved?: boolean
+  }>(messages, "tool-saveRoadmap")
+
+  useEffect(() => {
+    if (!savedRoadmap) return
+    setRoadmap((current) => ({
+      ...current,
+      northStar: savedRoadmap.northStar || current.northStar,
+      currentPosition: savedRoadmap.currentPosition || current.currentPosition,
+      priorities: savedRoadmap.priorities?.length === 3 ? savedRoadmap.priorities : current.priorities,
+      nextAction: savedRoadmap.nextAction || current.nextAction,
+      offering: savedRoadmap.offering ?? offeringMatch?.offering ?? current.offering,
+      recommendedTier: savedRoadmap.recommendedTier || current.recommendedTier,
+    }))
+    if (savedRoadmap.saved) setFirstScopeReady(true)
+  }, [savedRoadmap, offeringMatch?.offering])
+
   const busy = status === "submitted" || status === "streaming"
+  const connections = connectionResult?.connections ?? []
+  const plan = planResult
 
   const greeting = useMemo(() => {
     if (introComplete && userName) {
@@ -91,8 +141,8 @@ export function NorthstarChat({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <section className="flex min-h-0 flex-1 flex-col">
+    <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <section className="flex min-h-0 flex-col">
         <Conversation className="min-h-0">
           <ConversationContent className="px-5 py-6 sm:px-8">
             {messages.length === 0 ? (
@@ -215,6 +265,19 @@ export function NorthstarChat({
           </PromptInput>
         </div>
       </section>
+      <div className="hidden min-h-0 lg:block">
+        <ArtifactPanel
+          roadmap={roadmap}
+          connections={connections}
+          plan={plan}
+          playbook={playbook}
+          visual={visual}
+          onRoadmapChange={setRoadmap}
+          firstScopeReady={firstScopeReady}
+          memberTier={member?.tier ?? "explorer"}
+          onSaved={() => setFirstScopeReady(true)}
+        />
+      </div>
     </div>
   )
 }

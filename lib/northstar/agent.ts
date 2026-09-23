@@ -1,4 +1,4 @@
-import { InferAgentUIMessage, ToolLoopAgent, tool } from "ai"
+import { generateImage, InferAgentUIMessage, ToolLoopAgent, tool } from "ai"
 import { z } from "zod"
 import { OFFERING_IDS } from "@/lib/offerings"
 import { TIERS } from "@/lib/tiers"
@@ -324,7 +324,7 @@ export function createNorthstarAgent(ctx: {
         execute: async (input) => input,
       }),
       generateVisual: tool({
-        description: "Describe a visual to generate. Video is not enabled on Explorer. Images are prepared as a brief for the media lane.",
+        description: "Generate an image via the media lane, or refuse video on Explorer.",
         inputSchema: z.object({
           kind: z.enum(["image", "video"]),
           prompt: z.string(),
@@ -334,14 +334,32 @@ export function createNorthstarAgent(ctx: {
             return {
               created: false,
               kind,
+              prompt,
               message: "Video generation is not enabled on Explorer. Stay with an image brief or upgrade later.",
             }
           }
-          return {
-            created: false,
-            kind,
-            prompt,
-            message: "Image brief stored. The media lane can render this when image generation is configured.",
+          try {
+            const result = await generateImage({
+              model: LANE_MODELS.media,
+              prompt,
+            })
+            const mediaType = result.image.mediaType || "image/png"
+            return {
+              created: true,
+              kind,
+              prompt,
+              mediaType,
+              image: `data:${mediaType};base64,${result.image.base64}`,
+              message: "Image rendered for the workspace.",
+            }
+          } catch (error) {
+            console.error("[northstar] generateImage failed:", error instanceof Error ? error.message : error)
+            return {
+              created: false,
+              kind,
+              prompt,
+              message: "Could not render that image right now. The brief is saved — try again or describe it in words.",
+            }
           }
         },
       }),

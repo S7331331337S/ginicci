@@ -210,17 +210,20 @@ export function SimpleToolCard({
   title,
   body,
   state,
+  children,
 }: {
   label: string
   title?: string
   body?: string
   state?: string
+  children?: React.ReactNode
 }) {
   return (
     <ToolFrame label={label} state={state}>
       {title ? <p className="font-display text-xl">{title}</p> : null}
       {body ? <p className={`text-sm leading-6 text-muted-foreground ${title ? "mt-2" : ""}`}>{body}</p> : null}
-      {!title && !body ? <p className="text-sm text-muted-foreground">Working...</p> : null}
+      {children}
+      {!title && !body && !children ? <p className="text-sm text-muted-foreground">Working...</p> : null}
     </ToolFrame>
   )
 }
