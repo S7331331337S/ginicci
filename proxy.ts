@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
 
-const PROTECTED = ["/dashboard", "/checkout", "/api/chat", "/api/files"]
+const PROTECTED = ["/dashboard", "/checkout", "/api/chat", "/api/files", "/api/transcribe", "/api/speech"]
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -23,5 +23,15 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/dashboard", "/checkout/:path*", "/checkout", "/api/chat", "/api/files", "/api/files/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/dashboard",
+    "/checkout/:path*",
+    "/checkout",
+    "/api/chat",
+    "/api/files",
+    "/api/files/:path*",
+    "/api/transcribe",
+    "/api/speech",
+  ],
 }

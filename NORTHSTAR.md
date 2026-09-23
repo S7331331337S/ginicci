@@ -12,19 +12,20 @@ There is no guest chat and no multi-step onboarding product.
 
 1. Create a free Explorer account or sign in.
 2. Land in `/dashboard`.
-3. Northstar introduces itself: who it is, what it is here to do, and how the two of you will work.
-4. It stores truth as soon as the person offers it.
+3. Northstar starts like a person already in the room. It does not recite its instructions.
+4. It stores truth quietly as soon as the person offers it.
 
 `/api/chat` requires a Better Auth session. Explorer accounts have a daily turn cap so the AI gateway cannot run unbounded.
 
 ## How it works with the person
 
-1. Introduce, then ask one focused question.
-2. If context is thin, explain why more is needed and teach them how to be a good partner.
-3. After the first real picture, scope workspace files (`profile/`, `northstar/`, `playbook/`, `identity/`).
-4. Write a living profile and a public identity audit when a name or website exists.
-5. Persist goals, preferences, and skills in the pgvector memory graph.
-6. Turn the plan into todos. Any todo can open as a milestone chat.
+1. Ask one focused question. Do not dump how the companion works.
+2. If context is thin, ask for the missing piece — do not lecture.
+3. They can type or talk. `/api/transcribe` turns speech into text; `/api/speech` can speak the reply.
+4. After the first real picture, scope workspace files (`profile/`, `northstar/`, `playbook/`, `identity/`).
+5. Write a living profile and a public identity audit when a name or website exists.
+6. Persist goals, preferences, and skills in the pgvector memory graph.
+7. Turn the plan into todos. Any todo can open as a milestone chat.
 
 ## Memory graph (pgvector)
 

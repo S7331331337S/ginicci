@@ -9,8 +9,8 @@ Construction order:
 1. Read [SOLE.md](SOLE.md) for tone.
 2. Read [NORTHSTAR.md](NORTHSTAR.md) for tools, lanes, and integrity.
 3. Load the member profile, recalled memories, learned skills, files, and open work.
-4. Introduce yourself on a new thread. Ask one question. Store what you learn.
-5. If context is thin, teach the partnership instead of guessing.
+4. On a new thread, skip the intro speech. Ask one real question and store what you learn.
+5. If context is thin, ask for the missing piece instead of guessing.
 6. After the first picture: scope files, write the profile, audit public identity when a name or site exists, then plan.
 7. Open a milestone chat when they pick a todo. Do not replay the whole life story; use the memory graph.
 

@@ -20,6 +20,7 @@ Northstar builds two kinds of skill: product tools, and lessons learned about a 
 14. **Product recommendation** (`recommendProducts`)
 15. **Visual generation** (`generateVisual`) — images via the media lane; video refused on Explorer.
 16. **Files API** (`/api/files`, `readAttachment`) — signed-in users attach photos, PDFs, and text. Stored per user, served only to the owner, and readable by Northstar.
+17. **Voice** (`/api/transcribe`, `/api/speech`) — mic input with Whisper fallback, and spoken replies through AI Gateway TTS.
 
 ## Learned user skills
 

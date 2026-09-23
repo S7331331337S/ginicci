@@ -18,8 +18,8 @@ Four offerings:
 - Land on the marketing site and create a free Explorer account on `/sign-up`.
 - There is no extra onboarding flow. `/onboarding` redirects to `/sign-up` or `/dashboard`.
 - After sign-in, `/dashboard` is the workspace: previous chats, the current project, todos, and files.
-- Chat accepts photos and documents. `POST /api/files` stores them; `GET /api/files/:id` serves them only to the owner.
-- Northstar introduces itself, stores what it learns in Postgres + pgvector, and can open a new chat around the next milestone.
+- Chat accepts photos, documents, and voice. `POST /api/files` stores uploads; `POST /api/transcribe` and `POST /api/speech` handle talk.
+- Northstar starts in the work, stores what it learns in Postgres + pgvector, and can open a new chat around the next milestone.
 - Explorer members can upgrade to Builder after the first saved scope via `/checkout?tier=builder`.
 - `/api/chat` requires a session and a remaining daily turn.
 
@@ -64,4 +64,5 @@ App runs on [http://localhost:3000](http://localhost:3000).
 - `npm run build` — production build
 - `npm run start` — run production server
 - `npm run lint` — lint source
+- `npm run test` — unit tests for Northstar helpers
 - `npm run db:migrate` — run SQL migrations
