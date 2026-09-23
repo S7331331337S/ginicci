@@ -43,7 +43,7 @@ import { OFFERINGS } from "@/lib/offerings"
 import type { ChatStatus, FileUIPart } from "ai"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
 import type { AttachmentRecord } from "@/lib/northstar/attachments"
-import type { NorthstarMember } from "@/lib/northstar/members"
+import type { NorthstarMember } from "@/lib/northstar/member-types"
 import { renderToolPart } from "@/lib/northstar/ui-registry"
 import { emptyRoadmap, type ConnectionBrief, type NorthstarRoadmap, type ThirtyDayPlan } from "@/lib/northstar/types"
 

@@ -1,4 +1,4 @@
-import { asTier, type MemberTier } from "@/lib/northstar/members"
+import { asTier, type MemberTier } from "@/lib/northstar/member-types"
 
 export type BillingStatus = "none" | "trial" | "active" | "past_due" | "canceled"
 

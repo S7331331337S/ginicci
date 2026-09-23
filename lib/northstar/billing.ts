@@ -1,7 +1,7 @@
 import type Stripe from "stripe"
 import { pool } from "@/lib/db"
 import { stripe } from "@/lib/stripe"
-import { asTier } from "@/lib/northstar/members"
+import { asTier } from "@/lib/northstar/member-types"
 import { billingFromSubscription, type BillingSnapshot } from "@/lib/northstar/billing-map"
 
 export { billingFromSubscription }

@@ -6,7 +6,7 @@ import { saveRoadmap } from "@/app/actions/roadmap"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { getOffering } from "@/lib/offerings"
-import type { MemberTier } from "@/lib/northstar/members"
+import type { MemberTier } from "@/lib/northstar/member-types"
 import type { ConnectionBrief, NorthstarRoadmap, ThirtyDayPlan } from "@/lib/northstar/types"
 import { useState } from "react"
 

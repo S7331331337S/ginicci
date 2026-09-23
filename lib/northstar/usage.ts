@@ -1,5 +1,5 @@
 import { pool } from "@/lib/db"
-import type { MemberTier } from "@/lib/northstar/members"
+import type { MemberTier } from "@/lib/northstar/member-types"
 
 const EXPLORER_DAILY_TURNS = Number(process.env.NORTHSTAR_EXPLORER_DAILY_TURNS || 40)
 const BUILDER_DAILY_TURNS = Number(process.env.NORTHSTAR_BUILDER_DAILY_TURNS || 200)
