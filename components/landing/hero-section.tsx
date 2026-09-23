@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const words = ["connects", "develops", "collaborates", "grows"];
 
@@ -194,6 +196,25 @@ export function HeroSection() {
             </span>
           </h1>
         </div>
+        <div
+          className={`flex flex-col sm:flex-row items-start gap-4 transition-all duration-700 delay-300 ${
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}
+        >
+          <Link
+            href="/sign-up"
+            className="inline-flex items-center gap-2 bg-white text-black px-7 py-3.5 text-sm font-medium rounded-full hover:bg-white/90 transition-colors"
+          >
+            Talk to Northstar
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/sign-up"
+            className="inline-flex items-center gap-2 border border-white/30 text-white px-7 py-3.5 text-sm font-medium rounded-full hover:border-white hover:bg-white/5 transition-colors"
+          >
+            Create a free account
+          </Link>
+        </div>
         </div>
       </div>
       
@@ -205,9 +226,9 @@ export function HeroSection() {
       >
         <div className="max-w-[1400px] mx-auto flex items-start gap-10 lg:gap-20">
           {[
-            { value: "10x", label: "faster workflows" },
-            { value: "99.9%", label: "reliable execution" },
-            { value: "24/7", label: "always-on operations" },
+            { value: "4", label: "paths to develop" },
+            { value: "1", label: "north star to follow" },
+            { value: "24/7", label: "agent that stays with the work" },
           ].map((stat) => (
             <div key={stat.label} className="flex flex-col gap-2">
               <span className="text-3xl lg:text-4xl font-display text-white">{stat.value}</span>

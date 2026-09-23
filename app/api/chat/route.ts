@@ -1,17 +1,73 @@
-import { convertToModelMessages, streamText } from 'ai'
+import { createAgentUIStreamResponse } from "ai"
+import { headers } from "next/headers"
+import { auth } from "@/lib/auth"
+import { createNorthstarAgent, type NorthstarUIMessage } from "@/lib/northstar/agent"
+import { buildNorthstarContext } from "@/lib/northstar/context"
+import { loadMember } from "@/lib/northstar/members"
+import { classifyLane, lastUserText, type ModelLane } from "@/lib/northstar/router"
+import { consumeTurn } from "@/lib/northstar/usage"
+import { loadTodo } from "@/lib/northstar/todos"
+import { hydrateMessageFiles } from "@/lib/northstar/attachments"
+
+export const maxDuration = 60
+
+type ChatBody = {
+  messages?: NorthstarUIMessage[]
+  conversationId?: string
+  milestoneTodoId?: string | null
+  lane?: ModelLane
+}
 
 export async function POST(request: Request) {
-  const { messages } = await request.json()
-  const result = streamText({
-    model: 'openai/gpt-5',
-    system: `You are Northstar, Ginicci's thoughtful onboarding guide. Help a founder or professional clarify where they are going and what support they need. Ask one focused question at a time. Learn their role, current situation, desired outcome, strengths, constraints, and the kind of people or resources they need. After enough context, create a concise Northstar Roadmap with: north star, current position, three priorities, first 30 days, recommended connections, and one next action. Use warm, direct language. Never claim to have created an account or made an introduction. Clearly label the roadmap when ready with the heading NORTHSTAR ROADMAP.`,
-    messages: await convertToModelMessages(messages),
-    maxOutputTokens: 1200,
-    onError: ({ error }) => {
-      console.log('[v0] chat error:', error instanceof Error ? (error.stack || error.message) : JSON.stringify(error))
-    },
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  if (!session?.user?.id) {
+    return Response.json({ error: "Sign in to talk to Northstar." }, { status: 401 })
+  }
+
+  const member = await loadMember(session.user.id)
+  const quota = await consumeTurn(session.user.id, member?.tier ?? "explorer")
+  if (!quota.allowed) {
+    return Response.json(
+      {
+        error: `Explorer daily limit reached (${quota.limit} turns). Come back tomorrow or continue with Builder.`,
+      },
+      { status: 429 },
+    )
+  }
+
+  const body = (await request.json()) as ChatBody
+  const messages = Array.isArray(body.messages) ? body.messages : []
+  const recent = await hydrateMessageFiles(session.user.id, messages.slice(-10))
+  const query = lastUserText(recent)
+  const milestoneTodo = body.milestoneTodoId
+    ? await loadTodo(session.user.id, body.milestoneTodoId)
+    : null
+
+  const context = await buildNorthstarContext({
+    userId: session.user.id,
+    userName: session.user.name,
+    query,
+    milestoneTodo,
   })
-  return result.toUIMessageStreamResponse({
-    onError: (error) => (error instanceof Error ? error.message : String(error)),
+
+  const lane = classifyLane(query, {
+    introComplete: context.profile?.introComplete,
+    force: body.lane,
   })
+
+  const agent = createNorthstarAgent({
+    userId: session.user.id,
+    lane,
+    instructions: context.instructions,
+  })
+
+  try {
+    return createAgentUIStreamResponse({
+      agent,
+      uiMessages: recent,
+    })
+  } catch (error) {
+    console.error("[northstar] chat error:", error instanceof Error ? error.stack || error.message : error)
+    throw error
+  }
 }

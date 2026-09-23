@@ -5,32 +5,32 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const testimonials = [
   {
-    quote: "Our agents handle 80% of our customer support tickets autonomously. The ROI was immediate.",
+    quote: "Northstar gave us a north star and three priorities we could actually run. The next introduction was obvious.",
     author: "Sarah Chen",
-    role: "CTO",
+    role: "Founder",
     company: "Meridian Labs",
-    metric: { value: "80%", label: "Ticket resolution" },
+    metric: { value: "1", label: "clear next move" },
   },
   {
-    quote: "We deployed research agents that work 24/7. They surface insights we'd never find manually.",
+    quote: "I came in looking for a career shift. It mapped the skill gap, the sponsor I needed, and a 30-day plan I still use.",
     author: "Marcus Webb",
-    role: "Head of Research",
+    role: "Product lead",
     company: "Flux Systems",
-    metric: { value: "10x", label: "Research output" },
+    metric: { value: "30", label: "days of focus" },
   },
   {
-    quote: "The multi-agent orchestration is incredible. Complex workflows that took weeks now run in hours.",
+    quote: "We needed a channel partner, not another networking event. The brief Northstar wrote is what we took into the room.",
     author: "Elena Rodriguez",
-    role: "VP Engineering",
-    company: "Beacon AI",
-    metric: { value: "40x", label: "Faster workflows" },
+    role: "Head of partnerships",
+    company: "Beacon Collective",
+    metric: { value: "3", label: "partner briefs" },
   },
   {
-    quote: "Security was our biggest concern. The sandboxing and audit trails gave us full confidence.",
+    quote: "The knowledge path was attached to the work in front of me. No catalogue. A program, a mentor type, and a deadline.",
     author: "James Liu",
-    role: "CISO",
+    role: "Operator",
     company: "Prism Analytics",
-    metric: { value: "0", label: "Security incidents" },
+    metric: { value: "4", label: "paths, one agent" },
   },
 ];
 

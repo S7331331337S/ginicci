@@ -1,5 +1,8 @@
-import { OnboardingAgent } from '@/components/onboarding/onboarding-agent'
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+import { auth } from "@/lib/auth"
 
-export default function OnboardingPage() {
-  return <main className="min-h-screen bg-background"><OnboardingAgent /></main>
+export default async function OnboardingPage() {
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  redirect(session?.user?.id ? "/dashboard" : "/sign-up")
 }

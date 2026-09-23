@@ -1,5 +1,7 @@
 import { betterAuth } from 'better-auth'
-import { Pool } from 'pg'
+import { pool } from '@/lib/db'
+import { seedMember } from '@/lib/northstar/members'
+import { sendVerificationEmail } from '@/lib/email'
 
 const originValues = [
   process.env.V0_RUNTIME_URL,
@@ -11,10 +13,27 @@ const originValues = [
 ].filter((value): value is string => Boolean(value))
 
 export const auth = betterAuth({
-  database: new Pool({ connectionString: process.env.DATABASE_URL }),
-  emailAndPassword: { enabled: true },
+  database: pool,
+  secret: process.env.BETTER_AUTH_SECRET,
+  emailAndPassword: { enabled: true, requireEmailVerification: true },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendVerificationEmail({ email: user.email, name: user.name, url })
+    },
+  },
   baseURL: process.env.BETTER_AUTH_URL || originValues[0],
   trustedOrigins: ['http://localhost:3000', ...originValues],
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await seedMember(user.id, user.name)
+        },
+      },
+    },
+  },
   ...(process.env.NODE_ENV === 'development'
     ? { advanced: { defaultCookieAttributes: { sameSite: 'none' as const, secure: true } } }
     : {}),

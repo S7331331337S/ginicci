@@ -2,41 +2,38 @@
 
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
-import { pool } from "@/lib/db"
+import { upsertRoadmap } from "@/lib/northstar/persist"
+import type { NorthstarRoadmap } from "@/lib/northstar/types"
 
 export type RoadmapInput = {
   northStar: string
   priorities: string[]
   nextAction: string
   nextActionComplete: boolean
-}
-
-function clean(value: string) {
-  return value.trim()
+  currentPosition?: string
+  offering?: NorthstarRoadmap["offering"]
+  connections?: string[]
+  thirtyDayPlan?: string
+  recommendedTier?: string
 }
 
 export async function saveRoadmap(input: RoadmapInput) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user?.id) throw new Error("Sign in to save your roadmap.")
 
-  const northStar = clean(input.northStar)
-  const priorities = input.priorities.map(clean).filter(Boolean).slice(0, 3)
-  const nextAction = clean(input.nextAction)
+  const result = await upsertRoadmap(session.user.id, {
+    northStar: input.northStar,
+    currentPosition: input.currentPosition ?? "",
+    priorities: input.priorities,
+    nextAction: input.nextAction,
+    nextActionComplete: input.nextActionComplete,
+    offering: input.offering ?? null,
+    connections: input.connections ?? [],
+    thirtyDayPlan: input.thirtyDayPlan ?? "",
+    recommendedTier: input.recommendedTier ?? "explorer",
+  })
 
-  if (!northStar || !nextAction || priorities.length !== 3) {
-    throw new Error("Add a north star, three priorities, and one next action.")
+  if (!result.saved) {
+    throw new Error(result.error ?? "Unable to save your roadmap.")
   }
-
-  await pool.query(
-    `INSERT INTO public.northstar_roadmaps
-      (user_id, north_star, priorities, next_action, next_action_complete, updated_at)
-     VALUES ($1, $2, $3, $4, $5, now())
-     ON CONFLICT (user_id) DO UPDATE SET
-      north_star = EXCLUDED.north_star,
-      priorities = EXCLUDED.priorities,
-      next_action = EXCLUDED.next_action,
-      next_action_complete = EXCLUDED.next_action_complete,
-      updated_at = now()`,
-    [session.user.id, northStar, priorities, nextAction, input.nextActionComplete],
-  )
 }

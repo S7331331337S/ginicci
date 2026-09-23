@@ -175,7 +175,7 @@ export function FeaturesSection() {
               <p className={`text-xl text-muted-foreground leading-relaxed transition-all duration-1000 delay-200 ${
                 isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
               }`}>
-                Ginicci gives every team a dependable layer of intelligence to research, reason, and act across the tools they already use.
+                Talk to Northstar about the work in front of you. It maps you onto business development, career, partnerships, or knowledge — then turns that into a plan you can actually run.
               </p>
             </div>
           </div>
@@ -230,6 +230,22 @@ export function FeaturesSection() {
               </div>
             </div>
           </BorderBeam>
+
+          {features.slice(1).map((feature, index) => (
+            <div
+              key={feature.number}
+              className={`lg:col-span-4 border border-foreground/10 bg-black p-8 lg:p-10 transition-all duration-700 ${
+                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
+              }`}
+              style={{ transitionDelay: `${(index + 1) * 120}ms` }}
+              onMouseEnter={() => setActiveFeature(index + 1)}
+            >
+              <span className="font-mono text-sm text-muted-foreground">{feature.number}</span>
+              <h3 className="mt-4 mb-4 text-2xl lg:text-3xl font-display">{feature.title}</h3>
+              <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
+              <span className="mt-8 block font-mono text-xs text-muted-foreground">{feature.stats.label}</span>
+            </div>
+          ))}
         </div>
       </div>
     </section>

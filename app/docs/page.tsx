@@ -5,32 +5,68 @@ import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Documentation — Northstar by Ginicci",
-  description: "Guides, API reference, and SDK docs for building agents on Ginicci.",
+  description: "How to start with Northstar, the four Ginicci offerings, and the member workspace.",
 };
 
 const sections = [
   {
-    group: "Getting started",
+    group: "Start here",
     items: [
-      { title: "Quickstart", desc: "Ship your first agent in under five minutes." },
-      { title: "Core concepts", desc: "Agents, tasks, workspaces, and roles explained." },
-      { title: "Authentication", desc: "API keys, OAuth, and session management." },
+      {
+        title: "Talk to Northstar",
+        desc: "Create a free Explorer account first. Then talk to Northstar about what you are building, changing, or trying to become.",
+        href: "/sign-up",
+      },
+      {
+        title: "The four offerings",
+        desc: "Business development, career, partnerships, and knowledge — Northstar maps you onto the path that fits.",
+        href: "/#features",
+      },
+      {
+        title: "Save your first scope",
+        desc: "Northstar writes a north star, three priorities, and a next action into your workspace. Upgrade to Builder after that first scope.",
+        href: "/dashboard",
+      },
     ],
   },
   {
-    group: "SDK",
+    group: "Workspace",
     items: [
-      { title: "TypeScript SDK", desc: "Fully typed agent configs and streaming responses." },
-      { title: "Streaming", desc: "Watch agents think and act in real time." },
-      { title: "Local debugging", desc: "Test agents locally before deploying." },
+      {
+        title: "Member workspace",
+        desc: "Signed-in conversations persist. Your roadmap, connections, and 30-day plan stay on the right rail.",
+        href: "/dashboard",
+      },
+      {
+        title: "Builder trial",
+        desc: "Builder is $79/month with a 7-day trial that converts automatically. Explorer stays free.",
+        href: "/checkout?tier=builder&interval=annual",
+      },
+      {
+        title: "Catalyst",
+        desc: "High-touch support, prepared introductions, and a dedicated operator. Talk to us first.",
+        href: "/contact",
+      },
     ],
   },
   {
-    group: "Platform",
+    group: "How Northstar works",
     items: [
-      { title: "Multi-model routing", desc: "OpenAI, Anthropic, Mistral, or bring your own." },
-      { title: "Integrations", desc: "Connect 100+ tools with OAuth and webhooks." },
-      { title: "Audit & security", desc: "Encrypted execution and full audit trails." },
+      {
+        title: "Discover",
+        desc: "One question at a time until the outcome, constraints, and missing support are obvious.",
+        href: "/#how-it-works",
+      },
+      {
+        title: "Develop",
+        desc: "Northstar writes a roadmap, a 30-day plan, and the kind of people or programs you need.",
+        href: "/dashboard",
+      },
+      {
+        title: "Connect",
+        desc: "Connection briefs are starting points. Ginicci does not pretend an introduction already happened.",
+        href: "/dashboard",
+      },
     ],
   },
 ];
@@ -39,8 +75,8 @@ export default function DocsPage() {
   return (
     <SitePage
       eyebrow="Documentation"
-      title="Build with intelligence."
-      description="Everything you need to design, ship, and operate reliable AI agents on Ginicci."
+      title="Start with Northstar."
+      description="Northstar is the agentic interface into Ginicci. Use it to find direction, then keep the plan in your workspace."
     >
       <div className="flex flex-col gap-16">
         {sections.map((section) => (
@@ -50,13 +86,13 @@ export default function DocsPage() {
               {section.items.map((item) => (
                 <Link
                   key={item.title}
-                  href="/docs"
+                  href={item.href}
                   className="group bg-background p-6 lg:p-8 flex flex-col gap-3 transition-colors hover:bg-accent"
                 >
                   <h3 className="text-lg font-display">{item.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
                   <span className="mt-2 inline-flex items-center gap-1 text-sm text-foreground/70 group-hover:text-foreground transition-colors">
-                    Read
+                    Open
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
                 </Link>

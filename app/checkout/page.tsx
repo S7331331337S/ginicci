@@ -1,5 +1,8 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NorthstarCheckout } from "@/components/checkout/embedded-checkout";
+import { auth } from "@/lib/auth";
+import { ensureAccount } from "@/lib/northstar/account";
 import { getTier, type BillingInterval } from "@/lib/tiers";
 
 export const metadata = {
@@ -13,9 +16,18 @@ export default async function CheckoutPage({
   searchParams: Promise<{ tier?: string; interval?: string }>;
 }) {
   const { tier: tierId, interval: rawInterval } = await searchParams;
+  const interval: BillingInterval = rawInterval === "monthly" ? "monthly" : "annual";
+  const dest = `/checkout?tier=${tierId || "builder"}&interval=${interval}`;
 
-  // Only self-serve paid tiers reach embedded checkout. Explorer is presented
-  // as free (routes to sign-up) and Catalyst is custom/enterprise (contact sales).
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
+  if (!session?.user?.id) redirect(`/sign-in?next=${encodeURIComponent(dest)}`)
+
+  await ensureAccount({
+    userId: session.user.id,
+    email: session.user.email,
+    name: session.user.name,
+  })
+
   const SELF_SERVE_PAID_TIERS = new Set(["builder"]);
 
   const tier = tierId ? getTier(tierId) : undefined;
@@ -23,9 +35,6 @@ export default async function CheckoutPage({
   if (!SELF_SERVE_PAID_TIERS.has(tier.id)) {
     redirect(tier.id === "catalyst" ? "/contact" : "/sign-up");
   }
-
-  const interval: BillingInterval =
-    rawInterval === "monthly" ? "monthly" : "annual";
 
   const amount =
     interval === "annual"
@@ -36,7 +45,7 @@ export default async function CheckoutPage({
   }`;
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="keyboard-safe-page bg-background">
       <div className="mx-auto max-w-3xl px-6 py-16 lg:py-24">
         <div className="mb-10">
           <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
@@ -55,7 +64,7 @@ export default async function CheckoutPage({
           </p>
           {tier.trialPeriodDays ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              {tier.trialPeriodDays}-day free trial. Your subscription begins after the trial ends.
+              {tier.trialPeriodDays}-day free trial. Card on file. Explorer stays free until you start this trial. After the trial, Stripe converts to the monthly or annual plan automatically.
             </p>
           ) : null}
         </div>

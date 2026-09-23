@@ -7,9 +7,9 @@ import { useEffect, useRef } from "react";
 const footerLinks = {
   Product: [
     { name: "What you develop", href: "/#features" },
-    { name: "How it works", href: "/#how-it-works" },
+    { name: "Talk to Northstar", href: "/sign-up" },
     { name: "Pricing", href: "/#pricing" },
-    { name: "Integrations", href: "/#integrations" },
+    { name: "Workspace", href: "/dashboard" },
   ],
   Developers: [
     { name: "Documentation", href: "/docs" },
