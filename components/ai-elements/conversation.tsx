@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 import type { UIMessage } from "ai";
 import { ArrowDownIcon, DownloadIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
 
 export type ConversationProps = ComponentProps<typeof StickToBottom>;
 
 export const Conversation = ({ className, ...props }: ConversationProps) => (
   <StickToBottom
-    className={cn("relative min-h-0 flex-1 overflow-y-auto", className)}
+    className={cn("relative min-h-0 flex-1 overflow-hidden", className)}
     initial="instant"
     resize="smooth"
     role="log"
@@ -71,6 +71,11 @@ export const ConversationEmptyState = ({
 
 export type ConversationScrollButtonProps = ComponentProps<typeof Button>;
 
+function conversationScroller() {
+  const root = document.querySelector('[role="log"]');
+  return (root?.firstElementChild as HTMLElement | undefined) ?? undefined;
+}
+
 export const ConversationFollow = ({
   active,
   signal,
@@ -81,9 +86,25 @@ export const ConversationFollow = ({
   const { scrollToBottom } = useStickToBottomContext();
 
   useEffect(() => {
+    void scrollToBottom();
+  }, [scrollToBottom]);
+
+  useEffect(() => {
     if (!active) return;
     void scrollToBottom();
   }, [active, signal, scrollToBottom]);
+
+  useEffect(() => {
+    const pin = () => {
+      if (active) void scrollToBottom();
+    };
+    window.addEventListener("resize", pin);
+    window.visualViewport?.addEventListener("resize", pin);
+    return () => {
+      window.removeEventListener("resize", pin);
+      window.visualViewport?.removeEventListener("resize", pin);
+    };
+  }, [active, scrollToBottom]);
 
   return null;
 };
@@ -93,18 +114,43 @@ export const ConversationScrollButton = ({
   ...props
 }: ConversationScrollButtonProps) => {
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    const scroller = conversationScroller();
+    if (!scroller) return;
+
+    const measure = () => {
+      const gap = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      setAway(gap > 28);
+    };
+
+    measure();
+    scroller.addEventListener("scroll", measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    return () => {
+      scroller.removeEventListener("scroll", measure);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, []);
 
   const handleScrollToBottom = useCallback(() => {
     void scrollToBottom();
   }, [scrollToBottom]);
 
-  if (isAtBottom) return null;
+  if (!away && isAtBottom) return null;
 
   return (
     <Button
       aria-label="Jump to latest message"
       className={cn(
-        "absolute bottom-4 left-1/2 z-20 h-10 -translate-x-1/2 rounded-full border-border bg-background px-3 shadow-lg hover:bg-muted",
+        "absolute bottom-3 left-1/2 z-20 h-10 -translate-x-1/2 rounded-full border-border bg-background px-3 shadow-lg hover:bg-muted",
         className
       )}
       onClick={handleScrollToBottom}
