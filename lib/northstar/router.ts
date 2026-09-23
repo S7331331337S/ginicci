@@ -21,16 +21,27 @@ export function classifyLane(
   return "conversation"
 }
 
-export function lastUserText(messages: Array<{ role?: string; parts?: Array<{ type?: string; text?: string }> }>) {
+export function lastUserText(
+  messages: Array<{
+    role?: string
+    parts?: Array<{ type?: string; text?: string; filename?: string }>
+  }>,
+) {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index]
     if (message.role !== "user") continue
-    const text = (message.parts ?? [])
+    const parts = message.parts ?? []
+    const text = parts
       .filter((part) => part.type === "text" && part.text)
       .map((part) => part.text ?? "")
       .join(" ")
       .trim()
-    if (text) return text
+    const files = parts
+      .filter((part) => part.type === "file")
+      .map((part) => part.filename || "file")
+    if (text && files.length === 0) return text
+    if (text && files.length > 0) return `${text}\nAttached files: ${files.join(", ")}`
+    if (files.length > 0) return `The user attached files: ${files.join(", ")}`
   }
   return ""
 }

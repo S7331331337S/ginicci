@@ -18,7 +18,8 @@ Northstar builds two kinds of skill: product tools, and lessons learned about a 
 12. **Public identity audit** (`auditPublicIdentity`) — name, site, and traces; then help them grow a public face that matches their true self.
 13. **Playbook** (`buildPlaybook`)
 14. **Product recommendation** (`recommendProducts`)
-15. **Visual brief** (`generateVisual`) — images briefed; video refused on Explorer.
+15. **Visual generation** (`generateVisual`) — images via the media lane; video refused on Explorer.
+16. **Files API** (`/api/files`, `readAttachment`) — signed-in users attach photos, PDFs, and text. Stored per user, served only to the owner, and readable by Northstar.
 
 ## Learned user skills
 

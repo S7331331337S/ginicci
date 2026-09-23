@@ -19,6 +19,7 @@ Construction order:
 - **Memory graph** (`lib/northstar/memory.ts`) — pgvector embeddings plus text fallback.
 - **Profile** (`lib/northstar/profile.ts`) — living picture and daily prompt.
 - **Todos / files** (`lib/northstar/todos.ts`, `lib/northstar/files.ts`) — visible progress.
+- **Attachments** (`lib/northstar/attachments.ts`, `/api/files`) — user photos and documents, owned and served per member.
 - **Router** (`lib/northstar/router.ts`) — conversation / reasoning / media.
 - **Research** (`lib/northstar/research.ts`) — web search and Firecrawl when keyed.
 - **Persistence** (`lib/northstar/persist.ts`) — roadmaps and conversations with ownership checks.

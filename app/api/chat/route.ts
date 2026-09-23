@@ -7,6 +7,7 @@ import { loadMember } from "@/lib/northstar/members"
 import { classifyLane, lastUserText, type ModelLane } from "@/lib/northstar/router"
 import { consumeTurn } from "@/lib/northstar/usage"
 import { loadTodo } from "@/lib/northstar/todos"
+import { hydrateMessageFiles } from "@/lib/northstar/attachments"
 
 export const maxDuration = 60
 
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
 
   const body = (await request.json()) as ChatBody
   const messages = Array.isArray(body.messages) ? body.messages : []
-  const recent = messages.slice(-10)
+  const recent = await hydrateMessageFiles(session.user.id, messages.slice(-10))
   const query = lastUserText(recent)
   const milestoneTodo = body.milestoneTodoId
     ? await loadTodo(session.user.id, body.milestoneTodoId)

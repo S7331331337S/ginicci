@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth"
 import { loadMember, seedMember } from "@/lib/northstar/members"
 import { listConversations, loadConversation, loadRoadmap } from "@/lib/northstar/persist"
 import { loadProfile } from "@/lib/northstar/profile"
+import { listAttachments } from "@/lib/northstar/attachments"
 import { listTodos } from "@/lib/northstar/todos"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
 
@@ -21,12 +22,13 @@ export default async function DashboardPage({
   if (!session?.user?.id) redirect("/sign-in")
 
   const params = searchParams ? await searchParams : {}
-  const [roadmap, conversations, member, profile, todos] = await Promise.all([
+  const [roadmap, conversations, member, profile, todos, attachments] = await Promise.all([
     loadRoadmap(session.user.id),
     listConversations(session.user.id),
     loadMember(session.user.id).then((current) => current ?? seedMember(session.user.id)),
     loadProfile(session.user.id),
     listTodos(session.user.id),
+    listAttachments(session.user.id),
   ])
 
   const startFresh = params.new === "1"
@@ -54,6 +56,7 @@ export default async function DashboardPage({
           roadmap={roadmap}
           todos={todos}
           dailyPrompt={profile?.dailyPrompt}
+          attachments={attachments}
         />
         <NorthstarChat
           key={startFresh ? "new" : requested?.id ?? "new"}

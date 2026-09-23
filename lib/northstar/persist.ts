@@ -8,6 +8,20 @@ function clean(value: string) {
   return value.trim()
 }
 
+function sanitizeMessagesForStorage(messages: UIMessage[]): UIMessage[] {
+  return messages.map((message) => ({
+    ...message,
+    parts: (message.parts ?? []).map((part) => {
+      if (part.type !== "file" || !("url" in part) || typeof part.url !== "string") return part
+      if (!part.url.startsWith("data:")) return part
+      return {
+        ...part,
+        url: "",
+      }
+    }),
+  }))
+}
+
 function mapRow(row: {
   north_star: string
   current_position: string | null
@@ -208,7 +222,7 @@ export async function upsertConversation(input: {
         input.userId,
         input.title.slice(0, 80),
         input.offering,
-        JSON.stringify(input.messages),
+        JSON.stringify(sanitizeMessagesForStorage(input.messages)),
         input.kind ?? "chat",
         input.milestoneTodoId ?? null,
       ],

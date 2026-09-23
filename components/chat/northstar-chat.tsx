@@ -16,16 +16,25 @@ import {
 } from "@/components/ai-elements/message"
 import {
   PromptInput,
+  PromptInputActionAddAttachments,
+  PromptInputActionMenu,
+  PromptInputActionMenuContent,
+  PromptInputActionMenuTrigger,
   PromptInputBody,
   PromptInputFooter,
   PromptInputSubmit,
   PromptInputTextarea,
+  PromptInputTools,
+  usePromptInputAttachments,
+  type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input"
 import { saveConversation } from "@/app/actions/conversation"
 import { ArtifactPanel } from "@/components/chat/artifact-panel"
 import { Button } from "@/components/ui/button"
 import { OFFERINGS } from "@/lib/offerings"
+import type { FileUIPart } from "ai"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
+import type { AttachmentRecord } from "@/lib/northstar/attachments"
 import type { NorthstarMember } from "@/lib/northstar/members"
 import { renderToolPart } from "@/lib/northstar/ui-registry"
 import { emptyRoadmap, type ConnectionBrief, type NorthstarRoadmap, type ThirtyDayPlan } from "@/lib/northstar/types"
@@ -33,6 +42,30 @@ import { emptyRoadmap, type ConnectionBrief, type NorthstarRoadmap, type ThirtyD
 function createConversationId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID()
   return `ns_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+}
+
+function AttachmentPreview() {
+  const attachments = usePromptInputAttachments()
+  if (attachments.files.length === 0) return null
+  return (
+    <div className="flex flex-wrap gap-2 px-1 pb-2">
+      {attachments.files.map((file) => (
+        <button
+          key={file.id}
+          type="button"
+          onClick={() => attachments.remove(file.id)}
+          className="flex items-center gap-2 border border-border bg-card px-2 py-1 text-left text-xs"
+          aria-label={`Remove ${file.filename || "file"}`}
+        >
+          {file.mediaType.startsWith("image/") ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={file.url} alt="" className="size-8 object-cover" />
+          ) : null}
+          <span className="max-w-[140px] truncate">{file.filename || "File"}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function latestToolOutput<T>(messages: NorthstarUIMessage[], type: string): T | null {
@@ -67,6 +100,7 @@ export function NorthstarChat({
 }) {
   const [roadmap, setRoadmap] = useState<NorthstarRoadmap>(initialRoadmap ?? emptyRoadmap())
   const [firstScopeReady, setFirstScopeReady] = useState(Boolean(member?.firstScopeAt || initialRoadmap?.northStar))
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const idRef = useRef(conversationId ?? createConversationId())
 
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<NorthstarUIMessage>({
@@ -134,10 +168,46 @@ export function NorthstarChat({
     return "I am Northstar. Tell me what you are building, changing, or trying to become. I will store it and walk with you."
   }, [userName, introComplete])
 
-  function submit(text: string) {
+  async function submit(text: string, files: FileUIPart[] = []) {
     const value = text.trim()
-    if (!value || busy) return
-    sendMessage({ text: value })
+    if ((!value && files.length === 0) || busy) return
+    setUploadError(null)
+
+    let uploaded: FileUIPart[] = []
+    if (files.length > 0) {
+      try {
+        const response = await fetch("/api/files", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversationId: idRef.current,
+            files: files.map((file) => ({
+              filename: file.filename,
+              mediaType: file.mediaType,
+              url: file.url,
+            })),
+          }),
+        })
+        const payload = (await response.json()) as { files?: AttachmentRecord[]; error?: string }
+        if (!response.ok || !payload.files?.length) {
+          throw new Error(payload.error || "Unable to save those files.")
+        }
+        uploaded = payload.files.map((file) => ({
+          type: "file" as const,
+          filename: file.filename,
+          mediaType: file.mediaType,
+          url: file.url,
+        }))
+      } catch (error) {
+        setUploadError(error instanceof Error ? error.message : "Unable to save those files.")
+        throw error
+      }
+    }
+
+    sendMessage({
+      text: value || (uploaded.length ? "I added files for you to look at." : ""),
+      files: uploaded,
+    })
   }
 
   return (
@@ -200,6 +270,30 @@ export function NorthstarChat({
                             </MessageResponse>
                           )
                         }
+                        if (part.type === "file") {
+                          const file = part as FileUIPart
+                          return (
+                            <div key={`${message.id}-file-${index}`} className="my-3">
+                              {file.mediaType.startsWith("image/") ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={file.url}
+                                  alt={file.filename || "Attached photo"}
+                                  className="max-h-64 max-w-full border border-border"
+                                />
+                              ) : (
+                                <a
+                                  href={file.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-sm underline"
+                                >
+                                  {file.filename || "Attached file"}
+                                </a>
+                              )}
+                            </div>
+                          )
+                        }
                         if (part.type === "step-start") return null
                         if (part.type.startsWith("tool-")) {
                           const output = "output" in part && part.output && typeof part.output === "object"
@@ -246,20 +340,36 @@ export function NorthstarChat({
         <div className="composer-safe border-t border-border bg-background/80 px-5 pt-4 sm:px-8">
           <PromptInput
             className="mx-auto max-w-3xl"
-            onSubmit={(message) => {
-              submit(message.text)
-            }}
+            multiple
+            accept="image/*,.pdf,.txt,.md,.csv"
+            maxFiles={6}
+            maxFileSize={8 * 1024 * 1024}
+            onSubmit={(message: PromptInputMessage) => submit(message.text, message.files)}
           >
             <PromptInputBody>
+              <AttachmentPreview />
+              {uploadError ? (
+                <p className="px-1 pb-2 text-sm text-destructive" role="alert">
+                  {uploadError}
+                </p>
+              ) : null}
               <PromptInputTextarea
-                placeholder="Tell Northstar where you are starting..."
+                placeholder="Tell Northstar where you are starting, or attach a photo..."
                 aria-label="Message Northstar"
                 enterKeyHint="send"
                 autoComplete="off"
                 className="text-base"
               />
             </PromptInputBody>
-            <PromptInputFooter className="justify-end">
+            <PromptInputFooter>
+              <PromptInputTools>
+                <PromptInputActionMenu>
+                  <PromptInputActionMenuTrigger aria-label="Add files or photos" />
+                  <PromptInputActionMenuContent>
+                    <PromptInputActionAddAttachments />
+                  </PromptInputActionMenuContent>
+                </PromptInputActionMenu>
+              </PromptInputTools>
               <PromptInputSubmit status={status} onStop={() => stop()} />
             </PromptInputFooter>
           </PromptInput>

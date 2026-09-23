@@ -11,6 +11,7 @@ import { learnSkill } from "@/lib/northstar/skills"
 import { auditPublicIdentity, searchWeb } from "@/lib/northstar/research"
 import { LANE_MODELS, type ModelLane } from "@/lib/northstar/router"
 import { NORTHSTAR_INSTRUCTIONS } from "@/lib/northstar/prompt"
+import { readUserAttachment } from "@/lib/northstar/attachments"
 
 const offeringEnum = z.enum(OFFERING_IDS)
 const tierEnum = z.enum(["explorer", "builder", "catalyst"])
@@ -322,6 +323,14 @@ export function createNorthstarAgent(ctx: {
           rationale: z.string(),
         }),
         execute: async (input) => input,
+      }),
+      readAttachment: tool({
+        description: "Read a user-uploaded photo or document by file id or filename. Use when they refer to a previous upload or you need the text of a document.",
+        inputSchema: z.object({
+          id: z.string().optional(),
+          filename: z.string().optional(),
+        }),
+        execute: async ({ id, filename }) => readUserAttachment(ctx.userId, { id, filename }),
       }),
       generateVisual: tool({
         description: "Generate an image via the media lane, or refuse video on Explorer.",

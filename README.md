@@ -18,6 +18,7 @@ Four offerings:
 - Land on the marketing site and create a free Explorer account on `/sign-up`.
 - There is no extra onboarding flow. `/onboarding` redirects to `/sign-up` or `/dashboard`.
 - After sign-in, `/dashboard` is the workspace: previous chats, the current project, todos, and files.
+- Chat accepts photos and documents. `POST /api/files` stores them; `GET /api/files/:id` serves them only to the owner.
 - Northstar introduces itself, stores what it learns in Postgres + pgvector, and can open a new chat around the next milestone.
 - Explorer members can upgrade to Builder after the first saved scope via `/checkout?tier=builder`.
 - `/api/chat` requires a session and a remaining daily turn.

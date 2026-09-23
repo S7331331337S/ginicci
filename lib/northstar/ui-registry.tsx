@@ -138,6 +138,16 @@ export function renderToolPart(part: ToolPart, key: string): ReactNode {
           body={text(output.rationale)}
         />
       )
+    case "tool-readAttachment":
+      return (
+        <SimpleToolCard
+          key={key}
+          state={state}
+          label="File"
+          title={text(output.filename) || "Attachment"}
+          body={text(output.text) || text(output.note) || text(output.message)}
+        />
+      )
     case "tool-generateVisual":
       return (
         <SimpleToolCard key={key} state={state} label="Visual" title={text(output.kind)} body={text(output.message)}>

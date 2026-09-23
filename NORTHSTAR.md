@@ -49,7 +49,7 @@ First meetings stay on the reasoning lane until `intro_complete` is true.
 
 ## Tools
 
-Offering match, connections, 30-day plan, roadmap save, tier, profile, workspace scope, remember, learnSkill, todos, web search, public identity audit, playbook, pricing triage, product recommendation, visual generation.
+Offering match, connections, 30-day plan, roadmap save, tier, profile, workspace scope, remember, learnSkill, todos, web search, public identity audit, playbook, pricing triage, product recommendation, read attachment, visual generation.
 
 Use tools when you have signal. Do not wait to be asked.
 
@@ -58,6 +58,10 @@ Use tools when you have signal. Do not wait to be asked.
 `GET /api/cron/daily-loop` (Vercel cron, 13:00 UTC) writes a return prompt for members who have finished intro. That prompt is why they come back.
 
 ## Integrity
+
+## Files
+
+Signed-in members upload photos and documents through `POST /api/files`. Bytes live in Postgres and are served only to the owner at `GET /api/files/:id`. Chat converts attachments to hosted URLs so conversations do not store raw data URLs.
 
 - Never invent Ginicci people, programs, or live introductions.
 - Never claim an account, email, or intro was created.

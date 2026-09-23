@@ -1,6 +1,7 @@
 import { formatMemoryBlock, listRecentMemories, recall } from "@/lib/northstar/memory"
 import { formatSkillsBlock, listUserSkills } from "@/lib/northstar/skills"
 import { listWorkspaceFiles } from "@/lib/northstar/files"
+import { listAttachments } from "@/lib/northstar/attachments"
 import { listTodos } from "@/lib/northstar/todos"
 import { loadProfile } from "@/lib/northstar/profile"
 import { buildRuntimeInstructions } from "@/lib/northstar/prompt"
@@ -12,13 +13,14 @@ export async function buildNorthstarContext(input: {
   query: string
   milestoneTodo?: NorthstarTodo | null
 }) {
-  const [profile, memories, recent, skills, files, todos] = await Promise.all([
+  const [profile, memories, recent, skills, files, todos, attachments] = await Promise.all([
     loadProfile(input.userId),
     input.query ? recall(input.userId, input.query, 8) : Promise.resolve([]),
     listRecentMemories(input.userId, 6),
     listUserSkills(input.userId),
     listWorkspaceFiles(input.userId),
     listTodos(input.userId),
+    listAttachments(input.userId, 12),
   ])
 
   const merged = [...memories]
@@ -40,10 +42,15 @@ export async function buildNorthstarContext(input: {
         .join("\n")
     : "No profile yet. After they share even a little, save it."
 
-  const fileBlock =
+  const scopedFiles =
     files.length > 0
       ? files.map((file) => `- ${file.path} (${file.kind})`).join("\n")
-      : "No workspace files yet. Call scopeWorkspace after the first real conversation."
+      : "No scoped workspace files yet."
+  const uploadedFiles =
+    attachments.length > 0
+      ? attachments.map((file) => `- ${file.filename} (${file.mediaType}) ${file.url}`).join("\n")
+      : "No user uploads yet."
+  const fileBlock = `Scoped files:\n${scopedFiles}\n\nUser uploads:\n${uploadedFiles}`
 
   const todoBlock =
     todos.length > 0

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
 
-const PROTECTED = ["/dashboard", "/checkout", "/api/chat"]
+const PROTECTED = ["/dashboard", "/checkout", "/api/chat", "/api/files"]
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -23,5 +23,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/dashboard", "/checkout/:path*", "/checkout", "/api/chat"],
+  matcher: ["/dashboard/:path*", "/dashboard", "/checkout/:path*", "/checkout", "/api/chat", "/api/files", "/api/files/:path*"],
 }

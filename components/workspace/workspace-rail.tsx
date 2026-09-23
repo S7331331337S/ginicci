@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { startConversation } from "@/app/actions/conversation"
 import { Button } from "@/components/ui/button"
+import type { AttachmentRecord } from "@/lib/northstar/attachments"
 import type { NorthstarTodo } from "@/lib/northstar/todos"
 import type { ConversationRecord, NorthstarRoadmap } from "@/lib/northstar/types"
 import { getOffering } from "@/lib/offerings"
@@ -15,12 +16,14 @@ export function WorkspaceRail({
   roadmap,
   todos,
   dailyPrompt,
+  attachments,
 }: {
   conversations: ConversationRecord[]
   activeId?: string
   roadmap?: NorthstarRoadmap | null
   todos?: NorthstarTodo[]
   dailyPrompt?: string
+  attachments?: AttachmentRecord[]
 }) {
   const offering = getOffering(roadmap?.offering)
   const railTodos = (todos && todos.length > 0
@@ -103,6 +106,28 @@ export function WorkspaceRail({
                       </Button>
                     </form>
                   ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Files</p>
+          {!attachments?.length ? (
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Attach photos or documents in chat. They stay in your workspace.
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {attachments.slice(0, 6).map((file) => (
+                <li key={file.id}>
+                  <a href={file.url} className="block truncate text-sm underline" target="_blank" rel="noreferrer">
+                    {file.mediaType.startsWith("image/") ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={file.url} alt="" className="mb-1 max-h-14 border border-border object-cover" />
+                    ) : null}
+                    {file.filename}
+                  </a>
                 </li>
               ))}
             </ul>

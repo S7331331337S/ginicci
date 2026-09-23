@@ -18,6 +18,10 @@ function titleFromMessages(messages: UIMessage[]) {
       .join(" ")
       .trim()
     if (text) return text.slice(0, 72)
+    const file = message.parts?.find((part) => part.type === "file")
+    if (file && "filename" in file && file.filename) {
+      return `Attached ${file.filename}`.slice(0, 72)
+    }
   }
   return "Northstar conversation"
 }
