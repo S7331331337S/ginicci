@@ -7,6 +7,7 @@ import {
   Conversation,
   ConversationContent,
   ConversationEmptyState,
+  ConversationFollow,
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation"
 import {
@@ -31,6 +32,8 @@ import {
 import { saveConversation } from "@/app/actions/conversation"
 import { ArtifactPanel } from "@/components/chat/artifact-panel"
 import { Button } from "@/components/ui/button"
+import { WorkspaceMobileNav } from "@/components/workspace/workspace-mobile"
+import type { ReactNode } from "react"
 import { OFFERINGS } from "@/lib/offerings"
 import type { FileUIPart } from "ai"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
@@ -89,6 +92,8 @@ export function NorthstarChat({
   member,
   milestoneTodoId,
   introComplete,
+  workspaceRail,
+  openTodos = 0,
 }: {
   userName?: string
   conversationId?: string
@@ -97,6 +102,8 @@ export function NorthstarChat({
   member?: NorthstarMember | null
   milestoneTodoId?: string | null
   introComplete?: boolean
+  workspaceRail?: ReactNode
+  openTodos?: number
 }) {
   const [roadmap, setRoadmap] = useState<NorthstarRoadmap>(initialRoadmap ?? emptyRoadmap())
   const [firstScopeReady, setFirstScopeReady] = useState(Boolean(member?.firstScopeAt || initialRoadmap?.northStar))
@@ -210,14 +217,53 @@ export function NorthstarChat({
     })
   }
 
+  const planPanel = (
+    <ArtifactPanel
+      roadmap={roadmap}
+      connections={connections}
+      plan={plan}
+      playbook={playbook}
+      visual={visual}
+      onRoadmapChange={setRoadmap}
+      firstScopeReady={firstScopeReady}
+      memberTier={member?.tier ?? "explorer"}
+      onSaved={() => setFirstScopeReady(true)}
+    />
+  )
+
   return (
-    <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="flex min-h-0 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {workspaceRail ? (
+        <WorkspaceMobileNav
+          workspace={workspaceRail}
+          plan={
+            <ArtifactPanel
+              roadmap={roadmap}
+              connections={connections}
+              plan={plan}
+              playbook={playbook}
+              visual={visual}
+              onRoadmapChange={setRoadmap}
+              firstScopeReady={firstScopeReady}
+              memberTier={member?.tier ?? "explorer"}
+              onSaved={() => setFirstScopeReady(true)}
+              className="border-0"
+            />
+          }
+          openTodos={openTodos}
+        />
+      ) : null}
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="flex min-h-0 flex-col">
         <Conversation className="min-h-0">
+          <ConversationFollow
+            active={busy}
+            signal={`${messages.length}:${status}:${messages.at(-1)?.parts.length ?? 0}`}
+          />
           <ConversationContent className="px-5 py-6 sm:px-8">
             {messages.length === 0 ? (
               <ConversationEmptyState
-                className="mx-auto max-w-3xl items-stretch p-0 text-left"
+                className="mx-auto max-w-3xl items-stretch justify-start p-0 text-left"
                 title=""
                 description=""
               >
@@ -376,17 +422,8 @@ export function NorthstarChat({
         </div>
       </section>
       <div className="hidden min-h-0 lg:block">
-        <ArtifactPanel
-          roadmap={roadmap}
-          connections={connections}
-          plan={plan}
-          playbook={playbook}
-          visual={visual}
-          onRoadmapChange={setRoadmap}
-          firstScopeReady={firstScopeReady}
-          memberTier={member?.tier ?? "explorer"}
-          onSaved={() => setFirstScopeReady(true)}
-        />
+        {planPanel}
+      </div>
       </div>
     </div>
   )

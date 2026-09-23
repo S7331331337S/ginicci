@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { startConversation } from "@/app/actions/conversation"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import type { AttachmentRecord } from "@/lib/northstar/attachments"
 import type { NorthstarTodo } from "@/lib/northstar/todos"
 import type { ConversationRecord, NorthstarRoadmap } from "@/lib/northstar/types"
@@ -17,6 +18,7 @@ export function WorkspaceRail({
   todos,
   dailyPrompt,
   attachments,
+  embedded = false,
 }: {
   conversations: ConversationRecord[]
   activeId?: string
@@ -24,6 +26,7 @@ export function WorkspaceRail({
   todos?: NorthstarTodo[]
   dailyPrompt?: string
   attachments?: AttachmentRecord[]
+  embedded?: boolean
 }) {
   const offering = getOffering(roadmap?.offering)
   const railTodos = (todos && todos.length > 0
@@ -38,7 +41,14 @@ export function WorkspaceRail({
       ].filter((item): item is { id: string; title: string; status: "open" } => Boolean(item)))
 
   return (
-    <aside className="hidden min-h-0 w-[260px] shrink-0 flex-col border-r border-border bg-card/30 lg:flex">
+    <aside
+      className={cn(
+        "min-h-0 flex-col bg-card/30",
+        embedded
+          ? "flex h-full w-full"
+          : "hidden w-[260px] shrink-0 border-r border-border lg:flex",
+      )}
+    >
       <div className="border-b border-border px-4 py-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eca8d6]">Threads</p>
         <Button asChild size="sm" className="mt-3 w-full">
