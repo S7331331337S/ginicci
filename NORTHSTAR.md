@@ -11,7 +11,7 @@ Northstar is a long-term companion and strategist. It grows with one person from
 There is no guest chat and no multi-step onboarding product.
 
 1. Create a free Explorer account or sign in.
-2. Land in `/dashboard`.
+2. Confirm the email. `/account/continue` attaches a Stripe customer (no card) and lands in `/dashboard`.
 3. Northstar starts like a person already in the room. It does not recite its instructions.
 4. It stores truth quietly as soon as the person offers it.
 
@@ -56,7 +56,15 @@ Use tools when you have signal. Do not wait to be asked.
 
 ## Daily loop
 
-`GET /api/cron/daily-loop` (Vercel cron, 13:00 UTC) writes a return prompt for members who have finished intro. That prompt is why they come back.
+`GET /api/cron/daily-loop` (Vercel cron, 13:00 UTC) starts the durable daily-loop workflow when Workflow is configured, and falls back to the same job inline. That prompt is why they come back.
+
+## Billing
+
+Explorer is free. Every confirmed account still gets a Stripe customer so checkout, webhooks, and login read the same row.
+
+Builder checkout (`/checkout?tier=builder`) is a 7-day trial with `payment_method_collection: always`. When the trial ends, Stripe converts to the monthly or annual subscription. Do not invent a paid conversion for Explorer.
+
+`POST /api/stripe/webhook` is the source of truth for tier. `GET /api/cron/billing-sync` (13:20 UTC) repairs rows that missed a webhook.
 
 ## Integrity
 

@@ -8,7 +8,8 @@ import { upsertProfile } from "@/lib/northstar/profile"
 import { upsertTodos } from "@/lib/northstar/todos"
 import { upsertWorkspaceFiles } from "@/lib/northstar/files"
 import { learnSkill } from "@/lib/northstar/skills"
-import { auditPublicIdentity, searchWeb } from "@/lib/northstar/research"
+import { searchWeb } from "@/lib/northstar/research"
+import { runIdentityAuditJob } from "@/lib/northstar/jobs/identity-audit"
 import { LANE_MODELS, type ModelLane } from "@/lib/northstar/router"
 import { NORTHSTAR_INSTRUCTIONS } from "@/lib/northstar/prompt"
 import { readUserAttachment } from "@/lib/northstar/attachments"
@@ -256,22 +257,7 @@ export function createNorthstarAgent(ctx: {
           website: z.string().optional(),
           role: z.string().optional(),
         }),
-        execute: async (input) => {
-          const audit = await auditPublicIdentity(input)
-          await remember({
-            userId: ctx.userId,
-            kind: "identity",
-            title: "Public identity audit",
-            content: audit.summary,
-          })
-          await upsertProfile(ctx.userId, {
-            publicName: input.name,
-            website: input.website,
-            role: input.role,
-            introComplete: true,
-          })
-          return audit
-        },
+        execute: async (input) => runIdentityAuditJob(ctx.userId, input),
       }),
       buildPlaybook: tool({
         description: "Write a practical playbook they can run this week.",

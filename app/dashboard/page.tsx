@@ -4,7 +4,7 @@ import { NorthstarChat } from "@/components/chat/northstar-chat"
 import { MemberHeader } from "@/components/workspace/member-header"
 import { WorkspaceRail } from "@/components/workspace/workspace-rail"
 import { auth } from "@/lib/auth"
-import { loadMember, seedMember } from "@/lib/northstar/members"
+import { ensureAccount } from "@/lib/northstar/account"
 import { listConversations, loadConversation, loadRoadmap } from "@/lib/northstar/persist"
 import { loadProfile } from "@/lib/northstar/profile"
 import { listAttachments } from "@/lib/northstar/attachments"
@@ -23,7 +23,11 @@ export default async function DashboardPage({
   const [roadmap, conversations, member, profile, todos, attachments] = await Promise.all([
     loadRoadmap(session.user.id),
     listConversations(session.user.id),
-    loadMember(session.user.id).then((current) => current ?? seedMember(session.user.id)),
+    ensureAccount({
+      userId: session.user.id,
+      email: session.user.email,
+      name: session.user.name,
+    }),
     loadProfile(session.user.id),
     listTodos(session.user.id),
     listAttachments(session.user.id),
@@ -38,7 +42,12 @@ export default async function DashboardPage({
 
   return (
     <main className="app-shell flex flex-col bg-background">
-      <MemberHeader name={session.user.name} />
+      <MemberHeader
+        name={session.user.name}
+        tier={member?.tier}
+        billingStatus={member?.billingStatus}
+        hasStripeCustomer={Boolean(member?.stripeCustomerId)}
+      />
       <div className="flex min-h-0 flex-1">
         <WorkspaceRail
           conversations={conversations}

@@ -25,7 +25,7 @@ export const TIERS: Tier[] = [
     name: "Builder",
     description: "A deeper operating layer for active founders and professionals",
     priceInCents: { monthly: 7900, annual: 6500 },
-    trialPeriodDays: 14,
+    trialPeriodDays: 7,
   },
   {
     id: "catalyst",

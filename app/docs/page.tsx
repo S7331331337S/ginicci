@@ -39,7 +39,7 @@ const sections = [
       },
       {
         title: "Builder trial",
-        desc: "Builder is $79/month with a 14-day trial for people actively executing inside the ecosystem.",
+        desc: "Builder is $79/month with a 7-day trial that converts automatically. Explorer stays free.",
         href: "/checkout?tier=builder&interval=annual",
       },
       {

@@ -23,8 +23,10 @@ Construction order:
 - **Router** (`lib/northstar/router.ts`) — conversation / reasoning / media.
 - **Research** (`lib/northstar/research.ts`) — web search and Firecrawl when keyed.
 - **Persistence** (`lib/northstar/persist.ts`) — roadmaps and conversations with ownership checks.
-- **Checkout** (`app/actions/stripe.ts`) — paid tiers only, after a real scope.
-- **Daily loop** (`app/api/cron/daily-loop/route.ts`) — return context for engaged members.
+- **Checkout** (`app/actions/stripe.ts`) — Builder 7-day trial after a real scope. Explorer still gets a Stripe customer.
+- **Billing sync** (`lib/northstar/billing.ts`, `/api/stripe/webhook`, `/api/cron/billing-sync`) — login and dashboard read the same member row Stripe writes.
+- **Daily loop** (`lib/northstar/workflows/daily-loop.ts`) — return context for engaged members.
+- **Workflows** (`lib/northstar/workflows/`) — durable daily loop, billing reconcile, and identity audit. Cron routes start them and fall back inline.
 
 ## Contributor expectation
 

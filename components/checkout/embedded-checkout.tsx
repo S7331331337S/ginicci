@@ -6,7 +6,7 @@ import {
   EmbeddedCheckoutProvider,
   EmbeddedCheckout,
 } from "@stripe/react-stripe-js";
-import { startSubscriptionCheckout } from "@/app/actions/stripe";
+import { startSubscriptionCheckout, syncCurrentBilling } from "@/app/actions/stripe";
 import type { BillingInterval } from "@/lib/tiers";
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -27,6 +27,11 @@ export function NorthstarCheckout({
     return clientSecret;
   }, [tierId, interval]);
 
+  const onComplete = useCallback(async () => {
+    await syncCurrentBilling().catch(() => null)
+    window.location.assign("/dashboard?billing=updated")
+  }, [])
+
   if (!stripePromise) {
     return (
       <div className="rounded-lg border border-foreground/15 bg-muted/30 p-6 text-sm text-muted-foreground">
@@ -45,7 +50,7 @@ export function NorthstarCheckout({
     <div className="min-h-[520px]">
       <EmbeddedCheckoutProvider
         stripe={stripePromise}
-        options={{ fetchClientSecret }}
+        options={{ fetchClientSecret, onComplete }}
       >
         <EmbeddedCheckout />
       </EmbeddedCheckoutProvider>

@@ -16,11 +16,13 @@ Four offerings:
 ## User journey
 
 - Land on the marketing site and create a free Explorer account on `/sign-up`.
+- Confirm the email. `/account/continue` seeds the member row, creates a Stripe customer (no card), and opens `/dashboard`.
 - There is no extra onboarding flow. `/onboarding` redirects to `/sign-up` or `/dashboard`.
 - After sign-in, `/dashboard` is the workspace: previous chats, the current project, todos, and files.
 - Chat accepts photos, documents, and voice. `POST /api/files` stores uploads; `POST /api/transcribe` and `POST /api/speech` handle talk.
 - Northstar starts in the work, stores what it learns in Postgres + pgvector, and can open a new chat around the next milestone.
-- Explorer members can upgrade to Builder after the first saved scope via `/checkout?tier=builder`.
+- Explorer stays free. Builder checkout is a 7-day trial with a card on file; Stripe converts it to monthly or annual automatically.
+- `/api/stripe/webhook` and `/api/cron/billing-sync` keep `northstar_members` in sync with Stripe.
 - `/api/chat` requires a session and a remaining daily turn.
 
 ## Memory and models
@@ -28,7 +30,7 @@ Four offerings:
 - `northstar_memories` holds the companion graph (`vector(1536)` when embeddings succeed).
 - Chat sends only recent messages and injects recalled memory so return visits do not replay the whole transcript.
 - A router picks a cheap conversation model or a reasoning model. Images render through the media lane (`generateImage`); video is not enabled on Explorer.
-- A daily cron writes a return prompt for members who have finished intro.
+- A daily workflow/cron writes a return prompt for members who have finished intro. A second cron reconciles Stripe customers and subscription status.
 
 ## Tech stack
 
@@ -53,8 +55,10 @@ App runs on [http://localhost:3000](http://localhost:3000).
 - `DATABASE_URL` — Postgres (Neon recommended) for Better Auth and companion tables
 - `BETTER_AUTH_URL` / `BETTER_AUTH_SECRET` — session origin and secret
 - `AI_GATEWAY_API_KEY` — Vercel AI Gateway
-- `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Builder checkout
-- `CRON_SECRET` — daily companion loop
+- `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Builder checkout and the free Stripe customer created at signup
+- `STRIPE_WEBHOOK_SECRET` — subscription updates from Stripe (`checkout.session.completed`, subscription and invoice events)
+- `RESEND_API_KEY` / `RESEND_FROM_EMAIL` — confirmation email after sign-up
+- `CRON_SECRET` — daily companion loop and billing reconcile
 - `FIRECRAWL_API_KEY` — optional, used for search and public-page scrape
 - `NORTHSTAR_CONVERSATION_MODEL` / `NORTHSTAR_REASONING_MODEL` / `NORTHSTAR_EMBEDDING_MODEL` — optional overrides
 

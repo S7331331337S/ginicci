@@ -7,7 +7,7 @@
     "build": "node scripts/run-migrations.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "npx --yes tsx --test lib/northstar/*.test.ts",
+    "test": "npx --yes tsx --test lib/*.test.ts lib/northstar/*.test.ts lib/northstar/jobs/*.test.ts",
     "db:migrate": "node --env-file-if-exists=.env.development.local scripts/run-migrations.mjs"
   },
   "dependencies": {
@@ -84,6 +84,7 @@
     "three": "0.183.2",
     "use-stick-to-bottom": "^1.1.6",
     "vaul": "^1.1.2",
+    "workflow": "^4.8.9",
     "zod": "3.25.76"
   },
   "devDependencies": {
