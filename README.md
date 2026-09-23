@@ -1,10 +1,12 @@
 # Ginicci Northstar
 
-Ginicci Northstar is the product surface for onboarding founders and professionals into Ginicci’s ecosystem. Users create an Explorer account first, then talk to Northstar in their workspace and save a structured execution roadmap.
+Ginicci Northstar is a companion for founders and professionals. Create a free Explorer account, talk to Northstar, and it keeps a living memory — profile, files, todos, and a daily reason to return.
+
+Read [SOLE.md](SOLE.md) for character and [NORTHSTAR.md](NORTHSTAR.md) for the agent contract.
 
 ## Core product
 
-Northstar supports four offerings:
+Four offerings:
 
 1. **Business development**
 2. **Career development**
@@ -14,36 +16,27 @@ Northstar supports four offerings:
 ## User journey
 
 - Land on the marketing site and create a free Explorer account on `/sign-up`.
-- After sign-in, `/dashboard` is the only chat surface — AI Elements + the Northstar tool loop.
-- Northstar asks focused follow-ups, calls internal tools, and writes the first scope into the workspace.
-- Explorer members can upgrade to Builder after that first saved scope via `/checkout?tier=builder`.
-- `/onboarding` redirects to `/sign-up` or `/dashboard`. `/api/chat` requires a session.
+- There is no extra onboarding flow. `/onboarding` redirects to `/sign-up` or `/dashboard`.
+- After sign-in, `/dashboard` is the workspace: previous chats, the current project, todos, and files.
+- Chat accepts photos and documents. `POST /api/files` stores them; `GET /api/files/:id` serves them only to the owner.
+- Northstar introduces itself, stores what it learns in Postgres + pgvector, and can open a new chat around the next milestone.
+- Explorer members can upgrade to Builder after the first saved scope via `/checkout?tier=builder`.
+- `/api/chat` requires a session and a remaining daily turn.
 
-## Northstar tool loop
+## Memory and models
 
-`/api/chat` runs the Northstar `ToolLoopAgent` and can call:
-
-- `matchOffering`
-- `proposeConnections`
-- `draftThirtyDayPlan`
-- `saveRoadmap`
-- `recommendTier`
-
-## Persistence
-
-- `northstar_members` seeds every account as Explorer and records `first_scope_at`.
-- `northstar_roadmaps` stores roadmap state.
-- `northstar_conversations` stores signed-in conversation history.
-- Latest member migration: `scripts/005_northstar_members.sql`.
+- `northstar_memories` holds the companion graph (`vector(1536)` when embeddings succeed).
+- Chat sends only recent messages and injects recalled memory so return visits do not replay the whole transcript.
+- A router picks a cheap conversation model or a reasoning model. Images render through the media lane (`generateImage`); video is not enabled on Explorer.
+- A daily cron writes a return prompt for members who have finished intro.
 
 ## Tech stack
 
-- Next.js 16 / React 19
-- Better Auth
-- Postgres (`pg` + Drizzle)
+- Next.js 16 / React 19 (`proxy.ts` for the session gate; `middleware.ts` is deprecated in 16.0)
+- Better Auth (email/password, Postgres sessions)
+- Neon/Postgres (`pg`) with pgvector
 - Vercel AI SDK, AI Gateway, and AI Elements
-- Stripe subscriptions
-- `border-beam` on landing and auth surfaces
+- Stripe subscriptions for paid tiers
 
 ## Local development
 
@@ -53,14 +46,17 @@ npm run db:migrate
 npm run dev
 ```
 
-App runs on [http://localhost:3000](http://localhost:3000). New users start at `/sign-up`, then talk to Northstar in `/dashboard`.
+App runs on [http://localhost:3000](http://localhost:3000).
 
 ## Required environment variables
 
-- `DATABASE_URL` — Postgres for Better Auth, members, roadmaps, and conversations
+- `DATABASE_URL` — Postgres (Neon recommended) for Better Auth and companion tables
 - `BETTER_AUTH_URL` / `BETTER_AUTH_SECRET` — session origin and secret
-- `AI_GATEWAY_API_KEY` — Vercel AI Gateway (Northstar uses `openai/gpt-5.4`)
+- `AI_GATEWAY_API_KEY` — Vercel AI Gateway
 - `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Builder checkout
+- `CRON_SECRET` — daily companion loop
+- `FIRECRAWL_API_KEY` — optional, used for search and public-page scrape
+- `NORTHSTAR_CONVERSATION_MODEL` / `NORTHSTAR_REASONING_MODEL` / `NORTHSTAR_EMBEDDING_MODEL` — optional overrides
 
 ## Scripts
 

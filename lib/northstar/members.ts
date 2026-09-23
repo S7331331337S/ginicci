@@ -1,4 +1,5 @@
 import { pool } from "@/lib/db"
+import { seedProfile } from "@/lib/northstar/profile"
 
 export type MemberTier = "explorer" | "builder" | "catalyst"
 
@@ -13,7 +14,7 @@ function asTier(value: string | null | undefined): MemberTier {
   return "explorer"
 }
 
-export async function seedMember(userId: string): Promise<NorthstarMember | null> {
+export async function seedMember(userId: string, displayName = ""): Promise<NorthstarMember | null> {
   try {
     const { rows } = await pool.query<{
       user_id: string
@@ -28,6 +29,7 @@ export async function seedMember(userId: string): Promise<NorthstarMember | null
     )
     const row = rows[0]
     if (!row) return null
+    await seedProfile(userId, displayName)
     return {
       userId: row.user_id,
       tier: asTier(row.tier),

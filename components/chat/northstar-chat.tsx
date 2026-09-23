@@ -16,29 +16,56 @@ import {
 } from "@/components/ai-elements/message"
 import {
   PromptInput,
+  PromptInputActionAddAttachments,
+  PromptInputActionMenu,
+  PromptInputActionMenuContent,
+  PromptInputActionMenuTrigger,
   PromptInputBody,
   PromptInputFooter,
   PromptInputSubmit,
   PromptInputTextarea,
+  PromptInputTools,
+  usePromptInputAttachments,
+  type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input"
 import { saveConversation } from "@/app/actions/conversation"
 import { ArtifactPanel } from "@/components/chat/artifact-panel"
-import {
-  ConnectionsCard,
-  OfferingMatchCard,
-  RoadmapCard,
-  ThirtyDayCard,
-  TierCard,
-} from "@/components/chat/tool-cards"
 import { Button } from "@/components/ui/button"
 import { OFFERINGS } from "@/lib/offerings"
+import type { FileUIPart } from "ai"
 import type { NorthstarUIMessage } from "@/lib/northstar/agent"
+import type { AttachmentRecord } from "@/lib/northstar/attachments"
 import type { NorthstarMember } from "@/lib/northstar/members"
+import { renderToolPart } from "@/lib/northstar/ui-registry"
 import { emptyRoadmap, type ConnectionBrief, type NorthstarRoadmap, type ThirtyDayPlan } from "@/lib/northstar/types"
 
 function createConversationId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID()
   return `ns_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+}
+
+function AttachmentPreview() {
+  const attachments = usePromptInputAttachments()
+  if (attachments.files.length === 0) return null
+  return (
+    <div className="flex flex-wrap gap-2 px-1 pb-2">
+      {attachments.files.map((file) => (
+        <button
+          key={file.id}
+          type="button"
+          onClick={() => attachments.remove(file.id)}
+          className="flex items-center gap-2 border border-border bg-card px-2 py-1 text-left text-xs"
+          aria-label={`Remove ${file.filename || "file"}`}
+        >
+          {file.mediaType.startsWith("image/") ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={file.url} alt="" className="size-8 object-cover" />
+          ) : null}
+          <span className="max-w-[140px] truncate">{file.filename || "File"}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function latestToolOutput<T>(messages: NorthstarUIMessage[], type: string): T | null {
@@ -60,22 +87,38 @@ export function NorthstarChat({
   initialMessages = [],
   initialRoadmap,
   member,
+  milestoneTodoId,
+  introComplete,
 }: {
   userName?: string
   conversationId?: string
   initialMessages?: NorthstarUIMessage[]
   initialRoadmap?: NorthstarRoadmap | null
   member?: NorthstarMember | null
+  milestoneTodoId?: string | null
+  introComplete?: boolean
 }) {
   const [roadmap, setRoadmap] = useState<NorthstarRoadmap>(initialRoadmap ?? emptyRoadmap())
   const [firstScopeReady, setFirstScopeReady] = useState(Boolean(member?.firstScopeAt || initialRoadmap?.northStar))
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const idRef = useRef(conversationId ?? createConversationId())
 
   const { messages, sendMessage, status, stop, error, regenerate } = useChat<NorthstarUIMessage>({
-    transport: new DefaultChatTransport({ api: "/api/chat" }),
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+      body: {
+        conversationId: idRef.current,
+        milestoneTodoId: milestoneTodoId ?? null,
+      },
+    }),
     messages: initialMessages,
     onFinish: ({ messages: nextMessages }) => {
-      void saveConversation({ conversationId: idRef.current, messages: nextMessages })
+      void saveConversation({
+        conversationId: idRef.current,
+        messages: nextMessages,
+        kind: milestoneTodoId ? "milestone" : "chat",
+        milestoneTodoId: milestoneTodoId ?? null,
+      })
     },
   })
 
@@ -85,6 +128,8 @@ export function NorthstarChat({
   )
   const connectionResult = latestToolOutput<{ connections: ConnectionBrief[] }>(messages, "tool-proposeConnections")
   const planResult = latestToolOutput<ThirtyDayPlan>(messages, "tool-draftThirtyDayPlan")
+  const playbook = latestToolOutput<{ outcome: string; thisWeek: string; steps?: string[] }>(messages, "tool-buildPlaybook")
+  const visual = latestToolOutput<{ prompt: string; image?: string; message?: string }>(messages, "tool-generateVisual")
   const savedRoadmap = latestToolOutput<{
     northStar: string
     currentPosition: string
@@ -93,9 +138,7 @@ export function NorthstarChat({
     offering?: NorthstarRoadmap["offering"]
     recommendedTier?: string
     saved?: boolean
-    firstScope?: boolean
   }>(messages, "tool-saveRoadmap")
-  const tierResult = latestToolOutput<{ tier: string; rationale: string }>(messages, "tool-recommendTier")
 
   useEffect(() => {
     if (!savedRoadmap) return
@@ -103,10 +146,7 @@ export function NorthstarChat({
       ...current,
       northStar: savedRoadmap.northStar || current.northStar,
       currentPosition: savedRoadmap.currentPosition || current.currentPosition,
-      priorities:
-        savedRoadmap.priorities?.length === 3
-          ? savedRoadmap.priorities
-          : current.priorities,
+      priorities: savedRoadmap.priorities?.length === 3 ? savedRoadmap.priorities : current.priorities,
       nextAction: savedRoadmap.nextAction || current.nextAction,
       offering: savedRoadmap.offering ?? offeringMatch?.offering ?? current.offering,
       recommendedTier: savedRoadmap.recommendedTier || current.recommendedTier,
@@ -114,35 +154,60 @@ export function NorthstarChat({
     if (savedRoadmap.saved) setFirstScopeReady(true)
   }, [savedRoadmap, offeringMatch?.offering])
 
-  useEffect(() => {
-    if (!offeringMatch?.offering) return
-    setRoadmap((current) =>
-      current.offering === offeringMatch.offering ? current : { ...current, offering: offeringMatch.offering },
-    )
-  }, [offeringMatch?.offering])
-
-  useEffect(() => {
-    if (!tierResult?.tier) return
-    setRoadmap((current) =>
-      current.recommendedTier === tierResult.tier ? current : { ...current, recommendedTier: tierResult.tier },
-    )
-  }, [tierResult?.tier])
-
   const busy = status === "submitted" || status === "streaming"
   const connections = connectionResult?.connections ?? []
   const plan = planResult
 
   const greeting = useMemo(() => {
-    if (userName) {
-      return `${userName}, pick up where you left off — or start a new line of work.`
+    if (introComplete && userName) {
+      return `${userName}, I still have your north star. Talk, pick a todo, or start a new line of work.`
     }
-    return "Tell Northstar what you are building, changing, or trying to become. We will make the direction clear, then put a plan under it."
-  }, [userName])
+    if (userName) {
+      return `${userName}, I am Northstar — your companion and strategist inside Ginicci. I am here to learn who you are becoming, keep that memory, and help you act.`
+    }
+    return "I am Northstar. Tell me what you are building, changing, or trying to become. I will store it and walk with you."
+  }, [userName, introComplete])
 
-  function submit(text: string) {
+  async function submit(text: string, files: FileUIPart[] = []) {
     const value = text.trim()
-    if (!value || busy) return
-    sendMessage({ text: value })
+    if ((!value && files.length === 0) || busy) return
+    setUploadError(null)
+
+    let uploaded: FileUIPart[] = []
+    if (files.length > 0) {
+      try {
+        const response = await fetch("/api/files", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversationId: idRef.current,
+            files: files.map((file) => ({
+              filename: file.filename,
+              mediaType: file.mediaType,
+              url: file.url,
+            })),
+          }),
+        })
+        const payload = (await response.json()) as { files?: AttachmentRecord[]; error?: string }
+        if (!response.ok || !payload.files?.length) {
+          throw new Error(payload.error || "Unable to save those files.")
+        }
+        uploaded = payload.files.map((file) => ({
+          type: "file" as const,
+          filename: file.filename,
+          mediaType: file.mediaType,
+          url: file.url,
+        }))
+      } catch (error) {
+        setUploadError(error instanceof Error ? error.message : "Unable to save those files.")
+        throw error
+      }
+    }
+
+    sendMessage({
+      text: value || (uploaded.length ? "I added files for you to look at." : ""),
+      files: uploaded,
+    })
   }
 
   return (
@@ -159,10 +224,17 @@ export function NorthstarChat({
                 <div className="flex flex-col gap-8">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#eca8d6]">
-                      Northstar / workspace
+                      Northstar / companion
                     </p>
-                    <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">Let&apos;s find your next move.</h1>
+                    <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">
+                      {introComplete ? "Continue the work." : "I am Northstar."}
+                    </h1>
                     <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">{greeting}</p>
+                    {!introComplete ? (
+                      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
+                        How we work: you talk, I ask one focused question, then I write files, memories, and todos so I do not forget you tomorrow. If you are unsure what to say, tell me your name, the work in front of you, and the future you want.
+                      </p>
+                    ) : null}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {OFFERINGS.map((offering) => (
@@ -198,60 +270,40 @@ export function NorthstarChat({
                             </MessageResponse>
                           )
                         }
-                        if (part.type === "tool-matchOffering") {
+                        if (part.type === "file") {
+                          const file = part as FileUIPart
                           return (
-                            <OfferingMatchCard
-                              key={`${message.id}-offer-${index}`}
-                              state={part.state}
-                              offering={"output" in part && part.output ? part.output.offering : undefined}
-                              rationale={"output" in part && part.output ? part.output.rationale : undefined}
-                            />
-                          )
-                        }
-                        if (part.type === "tool-proposeConnections") {
-                          return (
-                            <ConnectionsCard
-                              key={`${message.id}-conn-${index}`}
-                              state={part.state}
-                              connections={"output" in part && part.output ? part.output.connections : undefined}
-                            />
-                          )
-                        }
-                        if (part.type === "tool-draftThirtyDayPlan") {
-                          return (
-                            <ThirtyDayCard
-                              key={`${message.id}-plan-${index}`}
-                              state={part.state}
-                              theme={"output" in part && part.output ? part.output.theme : undefined}
-                              weeks={"output" in part && part.output ? part.output.weeks : undefined}
-                            />
-                          )
-                        }
-                        if (part.type === "tool-saveRoadmap") {
-                          const output = "output" in part ? part.output : undefined
-                          return (
-                            <RoadmapCard
-                              key={`${message.id}-map-${index}`}
-                              state={part.state}
-                              northStar={output?.northStar}
-                              currentPosition={output?.currentPosition}
-                              priorities={output?.priorities}
-                              nextAction={output?.nextAction}
-                              saved={output?.saved}
-                            />
-                          )
-                        }
-                        if (part.type === "tool-recommendTier") {
-                          return (
-                            <TierCard
-                              key={`${message.id}-tier-${index}`}
-                              state={part.state}
-                              tier={"output" in part && part.output ? part.output.tier : undefined}
-                              rationale={"output" in part && part.output ? part.output.rationale : undefined}
-                            />
+                            <div key={`${message.id}-file-${index}`} className="my-3">
+                              {file.mediaType.startsWith("image/") ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={file.url}
+                                  alt={file.filename || "Attached photo"}
+                                  className="max-h-64 max-w-full border border-border"
+                                />
+                              ) : (
+                                <a
+                                  href={file.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-sm underline"
+                                >
+                                  {file.filename || "Attached file"}
+                                </a>
+                              )}
+                            </div>
                           )
                         }
                         if (part.type === "step-start") return null
+                        if (part.type.startsWith("tool-")) {
+                          const output = "output" in part && part.output && typeof part.output === "object"
+                            ? (part.output as Record<string, unknown>)
+                            : undefined
+                          return renderToolPart(
+                            { type: part.type, state: "state" in part ? part.state : undefined, output },
+                            `${message.id}-${part.type}-${index}`,
+                          )
+                        }
                         return null
                       })}
                     </MessageContent>
@@ -288,31 +340,48 @@ export function NorthstarChat({
         <div className="composer-safe border-t border-border bg-background/80 px-5 pt-4 sm:px-8">
           <PromptInput
             className="mx-auto max-w-3xl"
-            onSubmit={(message) => {
-              submit(message.text)
-            }}
+            multiple
+            accept="image/*,.pdf,.txt,.md,.csv"
+            maxFiles={6}
+            maxFileSize={8 * 1024 * 1024}
+            onSubmit={(message: PromptInputMessage) => submit(message.text, message.files)}
           >
             <PromptInputBody>
+              <AttachmentPreview />
+              {uploadError ? (
+                <p className="px-1 pb-2 text-sm text-destructive" role="alert">
+                  {uploadError}
+                </p>
+              ) : null}
               <PromptInputTextarea
-                placeholder="Tell Northstar where you are starting..."
+                placeholder="Tell Northstar where you are starting, or attach a photo..."
                 aria-label="Message Northstar"
                 enterKeyHint="send"
                 autoComplete="off"
                 className="text-base"
               />
             </PromptInputBody>
-            <PromptInputFooter className="justify-end">
+            <PromptInputFooter>
+              <PromptInputTools>
+                <PromptInputActionMenu>
+                  <PromptInputActionMenuTrigger aria-label="Add files or photos" />
+                  <PromptInputActionMenuContent>
+                    <PromptInputActionAddAttachments />
+                  </PromptInputActionMenuContent>
+                </PromptInputActionMenu>
+              </PromptInputTools>
               <PromptInputSubmit status={status} onStop={() => stop()} />
             </PromptInputFooter>
           </PromptInput>
         </div>
       </section>
-
       <div className="hidden min-h-0 lg:block">
         <ArtifactPanel
           roadmap={roadmap}
           connections={connections}
           plan={plan}
+          playbook={playbook}
+          visual={visual}
           onRoadmapChange={setRoadmap}
           firstScopeReady={firstScopeReady}
           memberTier={member?.tier ?? "explorer"}

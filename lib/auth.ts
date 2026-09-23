@@ -1,5 +1,5 @@
 import { betterAuth } from 'better-auth'
-import { Pool } from 'pg'
+import { pool } from '@/lib/db'
 import { seedMember } from '@/lib/northstar/members'
 
 const originValues = [
@@ -12,7 +12,8 @@ const originValues = [
 ].filter((value): value is string => Boolean(value))
 
 export const auth = betterAuth({
-  database: new Pool({ connectionString: process.env.DATABASE_URL }),
+  database: pool,
+  secret: process.env.BETTER_AUTH_SECRET,
   emailAndPassword: { enabled: true },
   baseURL: process.env.BETTER_AUTH_URL || originValues[0],
   trustedOrigins: ['http://localhost:3000', ...originValues],
@@ -20,7 +21,7 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          await seedMember(user.id)
+          await seedMember(user.id, user.name)
         },
       },
     },

@@ -1,17 +1,34 @@
 # CLAUDE.md
 
-This repository is the production codebase for **Ginicci Northstar**, not a generic template site.
+This repository is the production codebase for **Ginicci Northstar**, a companion product, not a generic template site.
 
 ## Project context
 
-- Primary product surfaces are `/onboarding` and `/dashboard`.
-- The core conversational engine is the Northstar tool loop on `/api/chat`.
-- Persistence for roadmap and conversation data lives in `lib/northstar/persist.ts`.
-- Subscription checkout logic lives in `app/actions/stripe.ts` and only paid tiers should proceed.
+- Login first. Free Explorer account on `/sign-up`, return on `/sign-in`, leave on sign out. There is no guest AI.
+- `/dashboard` is the workspace: threads, chat, todos, files, daily return prompt.
+- `/onboarding` only redirects to sign-up or the dashboard.
+- `/api/chat` is the Northstar tool loop. It requires a session, consumes a daily quota, recalls pgvector memory, and routes to a cheap or reasoning model.
+- `proxy.ts` is the Next.js 16 network gate (formerly `middleware.ts`). Cookie presence is only a first check; route handlers still verify the session.
+- Persistence: Better Auth + Neon Postgres. Long-term companion state lives in `northstar_profiles`, `northstar_memories` (pgvector), `northstar_todos`, `northstar_workspace_files`, `northstar_attachments`, and conversations.
+- `/api/files` is the signed-in upload API for photos, PDFs, and text. Bytes stay in Postgres and are served only to the owner.
+- Soul and contract: [SOLE.md](SOLE.md), [NORTHSTAR.md](NORTHSTAR.md).
+- Stripe checkout in `app/actions/stripe.ts` is for paid tiers after the first real scope.
+
+## Agent construction
+
+Do not treat Northstar as a fixed script. Build assistance from:
+
+1. [SOLE.md](SOLE.md) — character
+2. [NORTHSTAR.md](NORTHSTAR.md) — contract
+3. Recalled memories and learned user skills
+4. The current thread (last 10 messages only)
+5. Open todos and workspace files
+
+As the person teaches you how they work, store a named lesson with `learnSkill`. Later turns should feel more fluid, not more generic.
 
 ## Working guidelines
 
-- Prefer minimal, surgical changes.
-- Keep product language aligned to Northstar and the four Ginicci offerings.
-- Preserve server-side validation for auth, pricing, and persistence ownership checks.
-- Update docs when product behavior or developer setup changes.
+- Prefer surgical changes that keep auth, ownership, and quota checks on the server.
+- Keep product language aligned to Northstar, the four Ginicci offerings, and SOLE.md.
+- Update these docs when companion behavior, memory, or developer setup changes.
+- Never add an unauthenticated path to the AI gateway.

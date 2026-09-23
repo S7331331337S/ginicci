@@ -8,6 +8,20 @@ function clean(value: string) {
   return value.trim()
 }
 
+function sanitizeMessagesForStorage(messages: UIMessage[]): UIMessage[] {
+  return messages.map((message) => ({
+    ...message,
+    parts: (message.parts ?? []).map((part) => {
+      if (part.type !== "file" || !("url" in part) || typeof part.url !== "string") return part
+      if (!part.url.startsWith("data:")) return part
+      return {
+        ...part,
+        url: "",
+      }
+    }),
+  }))
+}
+
 function mapRow(row: {
   north_star: string
   current_position: string | null
@@ -108,6 +122,26 @@ export async function upsertRoadmap(
   }
 }
 
+function mapConversation(row: {
+  id: string
+  title: string
+  offering: string | null
+  messages: UIMessage[]
+  updated_at: Date
+  kind?: string | null
+  milestone_todo_id?: string | null
+}): ConversationRecord {
+  return {
+    id: row.id,
+    title: row.title,
+    offering: row.offering && isOfferingId(row.offering) ? row.offering : null,
+    messages: Array.isArray(row.messages) ? row.messages : [],
+    updatedAt: row.updated_at.toISOString(),
+    kind: row.kind === "milestone" ? "milestone" : "chat",
+    milestoneTodoId: row.milestone_todo_id ?? null,
+  }
+}
+
 export async function listConversations(userId: string): Promise<ConversationRecord[]> {
   try {
     const { rows } = await pool.query<{
@@ -116,21 +150,17 @@ export async function listConversations(userId: string): Promise<ConversationRec
       offering: string | null
       messages: UIMessage[]
       updated_at: Date
+      kind: string | null
+      milestone_todo_id: string | null
     }>(
-      `SELECT id, title, offering, messages, updated_at
+      `SELECT id, title, offering, messages, updated_at, kind, milestone_todo_id
        FROM public.northstar_conversations
        WHERE user_id = $1
        ORDER BY updated_at DESC
        LIMIT 40`,
       [userId],
     )
-    return rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      offering: row.offering && isOfferingId(row.offering) ? row.offering : null,
-      messages: Array.isArray(row.messages) ? row.messages : [],
-      updatedAt: row.updated_at.toISOString(),
-    }))
+    return rows.map(mapConversation)
   } catch (error) {
     console.error("[northstar] listConversations failed:", error instanceof Error ? error.message : error)
     return []
@@ -148,21 +178,17 @@ export async function loadConversation(
       offering: string | null
       messages: UIMessage[]
       updated_at: Date
+      kind: string | null
+      milestone_todo_id: string | null
     }>(
-      `SELECT id, title, offering, messages, updated_at
+      `SELECT id, title, offering, messages, updated_at, kind, milestone_todo_id
        FROM public.northstar_conversations
        WHERE user_id = $1 AND id = $2`,
       [userId, conversationId],
     )
     const row = rows[0]
     if (!row) return null
-    return {
-      id: row.id,
-      title: row.title,
-      offering: row.offering && isOfferingId(row.offering) ? row.offering : null,
-      messages: Array.isArray(row.messages) ? row.messages : [],
-      updatedAt: row.updated_at.toISOString(),
-    }
+    return mapConversation(row)
   } catch (error) {
     console.error("[northstar] loadConversation failed:", error instanceof Error ? error.message : error)
     return null
@@ -175,16 +201,20 @@ export async function upsertConversation(input: {
   title: string
   offering: OfferingId | null
   messages: UIMessage[]
+  kind?: ConversationRecord["kind"]
+  milestoneTodoId?: string | null
 }): Promise<{ saved: boolean }> {
   try {
     const result = await pool.query(
       `INSERT INTO public.northstar_conversations
-        (id, user_id, title, offering, messages, updated_at)
-       VALUES ($1, $2, $3, $4, $5::jsonb, now())
+        (id, user_id, title, offering, messages, kind, milestone_todo_id, updated_at)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, now())
        ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
         offering = EXCLUDED.offering,
         messages = EXCLUDED.messages,
+        kind = COALESCE(EXCLUDED.kind, public.northstar_conversations.kind),
+        milestone_todo_id = COALESCE(EXCLUDED.milestone_todo_id, public.northstar_conversations.milestone_todo_id),
         updated_at = now()
        WHERE public.northstar_conversations.user_id = EXCLUDED.user_id`,
       [
@@ -192,12 +222,51 @@ export async function upsertConversation(input: {
         input.userId,
         input.title.slice(0, 80),
         input.offering,
-        JSON.stringify(input.messages),
+        JSON.stringify(sanitizeMessagesForStorage(input.messages)),
+        input.kind ?? "chat",
+        input.milestoneTodoId ?? null,
       ],
     )
     return { saved: (result.rowCount ?? 0) > 0 }
   } catch (error) {
     console.error("[northstar] upsertConversation failed:", error instanceof Error ? error.message : error)
     return { saved: false }
+  }
+}
+
+export async function createConversation(input: {
+  userId: string
+  conversationId: string
+  title?: string
+  kind?: ConversationRecord["kind"]
+  milestoneTodoId?: string | null
+}): Promise<ConversationRecord | null> {
+  try {
+    const { rows } = await pool.query<{
+      id: string
+      title: string
+      offering: string | null
+      messages: UIMessage[]
+      updated_at: Date
+      kind: string | null
+      milestone_todo_id: string | null
+    }>(
+      `INSERT INTO public.northstar_conversations
+        (id, user_id, title, offering, messages, kind, milestone_todo_id, updated_at)
+       VALUES ($1, $2, $3, NULL, '[]'::jsonb, $4, $5, now())
+       ON CONFLICT (id) DO UPDATE SET updated_at = public.northstar_conversations.updated_at
+       RETURNING id, title, offering, messages, updated_at, kind, milestone_todo_id`,
+      [
+        input.conversationId,
+        input.userId,
+        (input.title ?? "New conversation").slice(0, 80),
+        input.kind ?? "chat",
+        input.milestoneTodoId ?? null,
+      ],
+    )
+    return rows[0] ? mapConversation(rows[0]) : null
+  } catch (error) {
+    console.error("[northstar] createConversation failed:", error instanceof Error ? error.message : error)
+    return null
   }
 }
