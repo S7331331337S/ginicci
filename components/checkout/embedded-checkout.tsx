@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   EmbeddedCheckoutProvider,
   EmbeddedCheckout,
 } from "@stripe/react-stripe-js";
-import { startSubscriptionCheckout, syncCurrentBilling } from "@/app/actions/stripe";
+import { startSubscriptionCheckout } from "@/app/actions/stripe";
 import type { BillingInterval } from "@/lib/tiers";
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -19,18 +19,40 @@ export function NorthstarCheckout({
   tierId: string;
   interval: BillingInterval;
 }) {
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
   const fetchClientSecret = useCallback(async () => {
-    const clientSecret = await startSubscriptionCheckout(tierId, interval);
-    if (!clientSecret) {
-      throw new Error("Unable to start checkout.");
+    try {
+      const clientSecret = await startSubscriptionCheckout(tierId, interval);
+      if (!clientSecret) {
+        throw new Error("Unable to start checkout.");
+      }
+      return clientSecret;
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to start checkout.";
+      setError(message);
+      throw cause;
     }
-    return clientSecret;
   }, [tierId, interval]);
 
-  const onComplete = useCallback(async () => {
-    await syncCurrentBilling().catch(() => null)
-    window.location.assign("/dashboard?billing=updated")
-  }, [])
+  if (error) {
+    return (
+      <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-sm text-foreground" role="alert">
+        <p>{error}</p>
+        <button
+          type="button"
+          className="mt-4 font-medium underline underline-offset-4"
+          onClick={() => {
+            setError(null);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (!stripePromise) {
     return (
@@ -49,8 +71,9 @@ export function NorthstarCheckout({
   return (
     <div className="min-h-[520px]">
       <EmbeddedCheckoutProvider
+        key={attempt}
         stripe={stripePromise}
-        options={{ fetchClientSecret, onComplete }}
+        options={{ fetchClientSecret }}
       >
         <EmbeddedCheckout />
       </EmbeddedCheckoutProvider>

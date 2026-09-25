@@ -4,7 +4,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { stripe } from "@/lib/stripe"
 import { ensureAccount } from "@/lib/northstar/account"
-import { syncMemberFromStripe } from "@/lib/northstar/billing"
+import { stripeConfigured } from "@/lib/northstar/billing"
 import { getTier, type BillingInterval } from "@/lib/tiers"
 
 function integrationIdentifier(label: string) {
@@ -22,6 +22,10 @@ export async function startSubscriptionCheckout(
   tierId: string,
   interval: BillingInterval,
 ) {
+  if (!stripeConfigured()) {
+    throw new Error("Payments are not configured. Please try again later.")
+  }
+
   const tier = getTier(tierId)
   if (!tier) throw new Error("Invalid tier")
   if (interval !== "monthly" && interval !== "annual") {
@@ -49,7 +53,8 @@ export async function startSubscriptionCheckout(
   const checkout = await stripe.checkout.sessions.create({
     ui_mode: "embedded_page",
     mode: "subscription",
-    redirect_on_completion: "never",
+    redirect_on_completion: "always",
+    return_url: `${applicationOrigin()}/checkout/complete?session_id={CHECKOUT_SESSION_ID}`,
     customer: member.stripeCustomerId,
     client_reference_id: user.id,
     payment_method_collection: "always",
@@ -88,17 +93,13 @@ export async function startSubscriptionCheckout(
   return checkout.client_secret
 }
 
-export async function syncCurrentBilling() {
-  const user = await requireSessionUser().catch(() => null)
-  if (!user) return { synced: false as const }
-  const member = await ensureAccount({
-    userId: user.id,
-    email: user.email,
-    name: user.name,
-  })
-  if (!member?.stripeCustomerId) return { synced: false as const, tier: member?.tier ?? "explorer" }
-  await syncMemberFromStripe(user.id, member.stripeCustomerId)
-  return { synced: true as const, tier: member.tier }
+function applicationOrigin() {
+  const rawOrigin =
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000")
+  return rawOrigin.replace(/\/$/, "")
 }
 
 export async function startBillingPortal() {
@@ -111,14 +112,12 @@ export async function startBillingPortal() {
   if (!member?.stripeCustomerId) {
     throw new Error("No billing customer is attached to this account yet.")
   }
-  const origin =
-    process.env.BETTER_AUTH_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000")
+  if (!stripeConfigured()) {
+    throw new Error("Payments are not configured. Please try again later.")
+  }
   const portal = await stripe.billingPortal.sessions.create({
     customer: member.stripeCustomerId,
-    return_url: `${origin}/dashboard`,
+    return_url: `${applicationOrigin()}/dashboard`,
   })
   return portal.url
 }
