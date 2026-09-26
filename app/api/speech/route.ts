@@ -1,5 +1,4 @@
 import { experimental_generateSpeech as generateSpeech } from "ai"
-import { gateway } from "@ai-sdk/gateway"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { speakableText } from "@/lib/northstar/speakable"
@@ -19,6 +18,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    const { gateway } = await import("@ai-sdk/gateway")
     const result = await generateSpeech({
       model: gateway.speechModel("openai/tts-1"),
       text,

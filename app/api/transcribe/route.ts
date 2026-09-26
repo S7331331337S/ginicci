@@ -1,5 +1,4 @@
 import { experimental_transcribe as transcribe } from "ai"
-import { gateway } from "@ai-sdk/gateway"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 
@@ -23,6 +22,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    const { gateway } = await import("@ai-sdk/gateway")
     const audio = new Uint8Array(await file.arrayBuffer())
     const result = await transcribe({
       model: gateway.transcriptionModel("openai/whisper-1"),
