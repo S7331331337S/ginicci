@@ -4,6 +4,8 @@ import { seedMember } from '@/lib/northstar/members'
 import { sendVerificationEmail } from '@/lib/email'
 
 const originValues = [
+  'https://ginicci.app',
+  'https://www.ginicci.app',
   process.env.V0_RUNTIME_URL,
   process.env.V0_DEV_APP_URL,
   process.env.V0_BUILD_URL,

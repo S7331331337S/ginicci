@@ -80,7 +80,7 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session) {
 }
 
 export async function applyStripeSubscription(subscription: Stripe.Subscription) {
-  const customerId = customerIdOf(subscription)
+  const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id ?? null
   const userId = subscription.metadata?.userId || (customerId ? await findUserIdByCustomer(customerId) : null)
   if (!userId) return null
   const snapshot = billingFromSubscription(subscription)
