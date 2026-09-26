@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth"
 import { speakableText } from "@/lib/northstar/speakable"
 
 export const maxDuration = 30
+export const dynamic = "force-dynamic"
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)

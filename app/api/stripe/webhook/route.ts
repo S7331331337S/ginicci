@@ -3,6 +3,7 @@ import { stripe } from "@/lib/stripe"
 import type Stripe from "stripe"
 
 export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
 function unauthorized() {
   return Response.json({ error: "Unauthorized" }, { status: 400 })

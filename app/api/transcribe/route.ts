@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 
 export const maxDuration = 30
+export const dynamic = "force-dynamic"
 
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024
 

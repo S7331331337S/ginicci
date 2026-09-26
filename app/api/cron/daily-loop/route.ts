@@ -1,6 +1,7 @@
 import { runDailyLoopOrFallback } from "@/lib/northstar/workflows/launch"
 
 export const maxDuration = 60
+export const dynamic = "force-dynamic"
 
 function authorize(request: Request) {
   const secret = process.env.CRON_SECRET
