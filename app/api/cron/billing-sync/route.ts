@@ -1,5 +1,3 @@
-import { runBillingSyncOrFallback } from "@/lib/northstar/workflows/launch"
-
 export const maxDuration = 60
 export const dynamic = "force-dynamic"
 
@@ -13,6 +11,7 @@ export async function GET(request: Request) {
   if (!authorize(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
+  const { runBillingSyncOrFallback } = await import("@/lib/northstar/workflows/launch")
   const result = await runBillingSyncOrFallback()
   return Response.json(result)
 }

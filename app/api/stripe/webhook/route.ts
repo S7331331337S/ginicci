@@ -1,5 +1,3 @@
-import { applyCheckoutSession, applyStripeSubscription } from "@/lib/northstar/billing"
-import { stripe } from "@/lib/stripe"
 import type Stripe from "stripe"
 
 export const runtime = "nodejs"
@@ -10,6 +8,10 @@ function unauthorized() {
 }
 
 export async function POST(request: Request) {
+  const [{ applyCheckoutSession, applyStripeSubscription }, { stripe }] = await Promise.all([
+    import("@/lib/northstar/billing"),
+    import("@/lib/stripe"),
+  ])
   const secret = process.env.STRIPE_WEBHOOK_SECRET
   if (!secret) return Response.json({ error: "Webhook is not configured" }, { status: 503 })
 
