@@ -1,8 +1,8 @@
 import { pool } from "@/lib/db"
 import { seedProfile } from "@/lib/northstar/profile"
+import { type MemberBillingStatus, type MemberTier } from "@/lib/northstar/member-display"
 
-export type MemberTier = "explorer" | "builder" | "catalyst"
-export type MemberBillingStatus = "none" | "trial" | "active" | "past_due" | "canceled"
+export type { MemberBillingStatus, MemberTier } from "@/lib/northstar/member-display"
 
 export type NorthstarMember = {
   userId: string
@@ -13,13 +13,6 @@ export type NorthstarMember = {
   billingStatus: MemberBillingStatus
   trialEndsAt: string | null
   currentPeriodEndsAt: string | null
-}
-
-export function memberBillingLabel(member: Pick<NorthstarMember, "tier" | "billingStatus">) {
-  if (member.tier === "catalyst") return "Catalyst"
-  if (member.billingStatus === "trial") return "Builder trial"
-  if (member.tier === "builder") return "Builder"
-  return "Explorer"
 }
 
 export function asTier(value: string | null | undefined): MemberTier {
