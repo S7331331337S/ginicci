@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { startBillingPortal } from "@/app/actions/stripe"
 import { authClient } from "@/lib/auth-client"
-import { memberBillingLabel, type MemberBillingStatus, type MemberTier } from "@/lib/northstar/members"
+import { memberBillingLabel, type MemberBillingStatus, type MemberTier } from "@/lib/northstar/member-types"
 import { Button } from "@/components/ui/button"
 
 export function MemberHeader({

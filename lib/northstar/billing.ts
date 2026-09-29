@@ -79,6 +79,10 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session) {
   return syncMemberFromStripe(userId, customerId)
 }
 
+function customerIdOf(subscription: Stripe.Subscription) {
+  return typeof subscription.customer === "string" ? subscription.customer : subscription.customer?.id ?? null
+}
+
 export async function applyStripeSubscription(subscription: Stripe.Subscription) {
   const customerId = customerIdOf(subscription)
   const userId = subscription.metadata?.userId || (customerId ? await findUserIdByCustomer(customerId) : null)

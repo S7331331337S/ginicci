@@ -1,4 +1,4 @@
-import { runBillingSyncOrFallback } from "@/lib/northstar/workflows/launch"
+import { runBillingSyncJob } from "@/lib/northstar/jobs/billing-sync"
 
 export const maxDuration = 60
 
@@ -12,6 +12,6 @@ export async function GET(request: Request) {
   if (!authorize(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
-  const result = await runBillingSyncOrFallback()
-  return Response.json(result)
+  const result = await runBillingSyncJob()
+  return Response.json({ ...result, mode: "inline" })
 }

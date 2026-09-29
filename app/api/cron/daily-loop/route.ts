@@ -1,4 +1,4 @@
-import { runDailyLoopOrFallback } from "@/lib/northstar/workflows/launch"
+import { runDailyLoopJob } from "@/lib/northstar/jobs/daily-loop"
 
 export const maxDuration = 60
 
@@ -12,6 +12,6 @@ export async function GET(request: Request) {
   if (!authorize(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
-  const result = await runDailyLoopOrFallback()
-  return Response.json(result)
+  const result = await runDailyLoopJob()
+  return Response.json({ ...result, mode: "inline" })
 }
