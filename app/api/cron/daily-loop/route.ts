@@ -1,6 +1,5 @@
-import { runDailyLoopOrFallback } from "@/lib/northstar/workflows/launch"
-
 export const maxDuration = 60
+export const dynamic = "force-dynamic"
 
 function authorize(request: Request) {
   const secret = process.env.CRON_SECRET
@@ -12,6 +11,7 @@ export async function GET(request: Request) {
   if (!authorize(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
+  const { runDailyLoopOrFallback } = await import("@/lib/northstar/workflows/launch")
   const result = await runDailyLoopOrFallback()
   return Response.json(result)
 }

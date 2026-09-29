@@ -1,5 +1,3 @@
-import { withWorkflow } from "workflow/next"
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["border-beam"],
@@ -11,4 +9,4 @@ const nextConfig = {
   },
 }
 
-export default withWorkflow(nextConfig)
+export default nextConfig

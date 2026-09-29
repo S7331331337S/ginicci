@@ -1,10 +1,10 @@
 import { experimental_generateSpeech as generateSpeech } from "ai"
-import { gateway } from "@ai-sdk/gateway"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { speakableText } from "@/lib/northstar/speakable"
 
 export const maxDuration = 30
+export const dynamic = "force-dynamic"
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() }).catch(() => null)
@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    const { gateway } = await import("@ai-sdk/gateway")
     const result = await generateSpeech({
       model: gateway.speechModel("openai/tts-1"),
       text,
