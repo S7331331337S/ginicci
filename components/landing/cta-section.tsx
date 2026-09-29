@@ -45,7 +45,7 @@ export function CtaSection() {
           }`}
         >
         <div
-          className="relative border border-foreground bg-background"
+          className="relative border border-border bg-background"
           onMouseMove={handleMouseMove}
         >
           {/* Spotlight effect */}

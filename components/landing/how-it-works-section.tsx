@@ -123,66 +123,54 @@ export function HowItWorksSection() {
               active={activeStep === index}
               className="h-full"
             >
-            <button
-              type="button"
-              onClick={() => setActiveStep(index)}
-              className={`relative h-full w-full text-left p-8 lg:p-12 border transition-all duration-500 ${
-                activeStep === index 
-                  ? "bg-[#000000] border-white/60" 
-                  : "bg-[#000000] border-white/25 hover:border-white/50"
-              }`}
-            >
-              {/* Step number with animated line */}
-              <div className="flex items-center gap-4 mb-8">
-                <span className={`text-4xl font-display transition-colors duration-300 ${
-                  activeStep === index ? "text-[#eca8d6]" : "text-white/20"
-                }`}>
-                  {step.number}
-                </span>
-                <div className="flex-1 h-px bg-white/10 overflow-hidden">
-                  {activeStep === index && (
-                    <div className="h-full bg-[#eca8d6]/50 animate-progress" />
-                  )}
+              <button
+                type="button"
+                onClick={() => setActiveStep(index)}
+                className={`relative h-full w-full text-left p-8 lg:p-12 border transition-all duration-500 ${
+                  activeStep === index
+                    ? "bg-[#000000] border-white/60"
+                    : "bg-[#000000] border-white/25 hover:border-white/50"
+                }`}
+              >
+                {/* Step number with traveling Beam along the progress trace */}
+                <div className="flex items-center gap-4 mb-8">
+                  <span className={`text-4xl font-display transition-colors duration-300 ${
+                    activeStep === index ? "text-glow" : "text-white/20"
+                  }`}>
+                    {step.number}
+                  </span>
+                  <BorderBeam
+                    size="line"
+                    colorVariant="colorful"
+                    strength={0.7}
+                    theme="dark"
+                    borderRadius={0}
+                    active={activeStep === index}
+                    className="min-w-0 flex-1"
+                  >
+                    <div className="h-3 w-full bg-white/10" />
+                  </BorderBeam>
                 </div>
-              </div>
 
-              {/* Title */}
-              <h3 className="text-3xl lg:text-4xl font-display mb-2">
-                {step.title}
-              </h3>
-              <span className="text-xl text-white/40 font-display block mb-6">
-                {step.subtitle}
-              </span>
+                {/* Title */}
+                <h3 className="text-3xl lg:text-4xl font-display mb-2">
+                  {step.title}
+                </h3>
+                <span className="text-xl text-white/40 font-display block mb-6">
+                  {step.subtitle}
+                </span>
 
-              {/* Description */}
-              <p className={`text-white/60 leading-relaxed transition-opacity duration-300 ${
-                activeStep === index ? "opacity-100" : "opacity-60"
-              }`}>
-                {step.description}
-              </p>
-
-              {/* Active indicator */}
-              <div className={`absolute bottom-0 left-0 right-0 h-1 bg-[#eca8d6] transition-transform duration-500 origin-left ${
-                activeStep === index ? "scale-x-100" : "scale-x-0"
-              }`} />
-            </button>
+                {/* Description */}
+                <p className={`text-white/60 leading-relaxed transition-opacity duration-300 ${
+                  activeStep === index ? "opacity-100" : "opacity-60"
+                }`}>
+                  {step.description}
+                </p>
+              </button>
             </BorderBeam>
           ))}
         </div>
-
-        {/* Code Preview - Large terminal */}
-        
       </div>
-
-      <style jsx>{`
-        @keyframes progress {
-          from { width: 0%; }
-          to { width: 100%; }
-        }
-        .animate-progress {
-          animation: progress 6s linear forwards;
-        }
-      `}</style>
     </section>
   );
 }

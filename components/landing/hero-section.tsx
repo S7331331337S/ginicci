@@ -64,7 +64,7 @@ function BlurWord({ word, trigger }: { word: string; trigger: number }) {
   }, [trigger]);
 
   // gradient colours cycling across letter positions
-  const gradientColors = ["#eca8d6", "#a78bfa", "#67e8f9", "#fbbf24", "#eca8d6"];
+  const gradientColors = ["#e8c98a", "#a78bfa", "#67e8f9", "#fbbf24", "#e8c98a"];
 
   return (
     <>

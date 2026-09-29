@@ -227,11 +227,11 @@
   .word-gradient {
     background: linear-gradient(
       45deg,
-      #eca8d6 0%,
+      var(--glow) 0%,
       #a78bfa 25%,
       #67e8f9 50%,
       #fbbf24 75%,
-      #eca8d6 100%
+      var(--glow) 100%
     );
     background-size: 300% 300%;
     background-clip: text;
@@ -244,6 +244,12 @@
     0%   { background-position: 0% 50%; }
     50%  { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .word-gradient {
+      animation: none;
+    }
   }
 }
 

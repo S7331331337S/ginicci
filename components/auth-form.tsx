@@ -73,10 +73,6 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
 
   return (
     <BorderBeam
-      size="md"
-      colorVariant="colorful"
-      strength={0.7}
-      theme="dark"
       borderRadius={0}
       className="mx-auto w-full max-w-md"
     >
